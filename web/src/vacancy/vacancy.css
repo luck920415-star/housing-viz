@@ -1,0 +1,700 @@
+.vacancy {
+  --surface: #141b33;
+  --hairline: #2b3561;
+
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 4rem;
+}
+
+.vacancy section,
+.vacancy .analysis {
+  margin-top: 4rem;
+}
+
+.vacancy .toolbar + section {
+  margin-top: 1rem;
+}
+
+.vacancy .anchor {
+  scroll-margin-top: 5rem;
+}
+
+.back {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+}
+
+.intro .lead {
+  max-width: 44rem;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  margin: 1.5rem 0;
+}
+
+.totals dt {
+  color: var(--text-soft);
+}
+
+.totals dd {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.totals strong {
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+
+.totals span,
+.hint {
+  color: var(--text-soft);
+}
+
+.hint {
+  max-width: 48rem;
+  margin: 0 0 1.25rem;
+}
+
+/* 控制列 */
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  padding: 0.75rem 0;
+  background: var(--night);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--block);
+  border-radius: 0.5rem;
+}
+
+.segmented button,
+.jump {
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.segmented button:hover,
+.jump:hover {
+  color: var(--text);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--night);
+  font-weight: 600;
+}
+
+.jump {
+  margin-left: auto;
+  color: var(--window-lit);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.4rem;
+  border-radius: 2px;
+}
+
+.swatch.window {
+  width: 0.6rem;
+  height: 0.8rem;
+  border-radius: 0;
+}
+
+.swatch.round {
+  border-radius: 50%;
+}
+
+/* 城市 */
+
+.city {
+  position: relative;
+  min-height: 20rem;
+}
+
+.city canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.block {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.block:hover {
+  background: rgb(255 255 255 / 7%);
+}
+
+.block[aria-pressed='true'] {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.block-label {
+  display: grid;
+  height: 54px;
+  align-content: start;
+  padding-top: 4px;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.block-name {
+  font-weight: 600;
+}
+
+.block-other {
+  color: var(--text-soft);
+  font-size: 0.72rem;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 4;
+  width: max-content;
+  max-width: 260px;
+  padding: 0.6rem 0.8rem;
+  transform: translateX(-50%);
+  background: #0a0f1f;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.tooltip dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 0.9rem;
+  margin: 0.2rem 0 0;
+}
+
+.tooltip dt {
+  color: var(--text-soft);
+}
+
+.tooltip dd {
+  margin: 0;
+  text-align: right;
+}
+
+.tooltip-row {
+  display: contents;
+}
+
+/* 兩區並排 */
+
+.compare-cards,
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.25rem 2.5rem;
+}
+
+.card {
+  padding: 1.25rem;
+  background: var(--surface);
+  border-radius: 0.5rem;
+}
+
+.single-block {
+  margin: 1.25rem 0;
+}
+
+.single-block canvas {
+  display: block;
+}
+
+.select select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  background: var(--block);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.facts {
+  margin: 0;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.facts dt {
+  color: var(--text-soft);
+}
+
+.facts dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-summary {
+  margin: 1.25rem 0 0;
+  font-size: 1.1rem;
+}
+
+/* 地圖與排行 */
+
+.map-and-ranking {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.map {
+  position: relative;
+  height: 34rem;
+}
+
+.map-canvas {
+  height: 100%;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.map-loading {
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--text-soft);
+}
+
+.ranking {
+  max-height: 37rem;
+  overflow-y: auto;
+  font-size: 0.9rem;
+}
+
+.ranking ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rank-row {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 4rem 4rem;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 1.75rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.rank-row {
+  cursor: pointer;
+}
+
+button.rank-row:hover {
+  background: var(--block);
+}
+
+button.rank-row[aria-pressed='true'] {
+  background: var(--hairline);
+  font-weight: 600;
+}
+
+.rank-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--night);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.rank-track {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+
+.rank-nation-label {
+  position: absolute;
+  padding-left: 0.3rem;
+  white-space: nowrap;
+}
+
+.reference {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px dashed var(--text-soft);
+}
+
+.bar {
+  display: block;
+  height: 0.75rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking[data-measure='rate'] .homes,
+.ranking[data-measure='homes'] .rate {
+  color: var(--text-soft);
+}
+
+/* 屋齡與面積 */
+
+/* 欄寬固定，兩市的長條才會用同樣的比例尺 */
+.group-bars {
+  width: 100%;
+  table-layout: fixed;
+  align-self: start;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.group-bars caption {
+  padding-bottom: 0.4rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+.group-bars th,
+.group-bars td {
+  padding: 0.3rem 0;
+}
+
+.group-bars th {
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.group-bars thead th {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.group-bars thead th:first-child {
+  width: 6.75rem;
+}
+
+.group-bars thead .number {
+  width: 4.9rem;
+}
+
+.group-bars .number {
+  padding-left: 0.75rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.group-bars .bar-cell {
+  padding-left: 0.5rem;
+}
+
+.track {
+  position: relative;
+  display: block;
+}
+
+.tick {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 1.5px var(--night);
+}
+
+.legend .tick {
+  position: static;
+  display: inline-block;
+  height: 1rem;
+  margin-right: 0.4rem;
+  vertical-align: -0.15rem;
+}
+
+.pair {
+  display: grid;
+  gap: 2px;
+}
+
+.pair .bar {
+  height: 0.5rem;
+}
+
+/* 歷年變化 */
+
+.trend {
+  position: relative;
+  margin-top: 1rem;
+}
+
+.trend svg {
+  display: block;
+  touch-action: pan-y;
+}
+
+.trend .grid {
+  stroke: var(--hairline);
+}
+
+.trend .crosshair {
+  stroke: var(--text-soft);
+}
+
+.trend .axis {
+  fill: var(--text-soft);
+  font-size: 12px;
+}
+
+.trend .line-label {
+  fill: var(--text);
+  font-size: 13px;
+}
+
+.table-view {
+  margin-top: 1.5rem;
+}
+
+.table-view summary {
+  width: fit-content;
+  color: var(--window-lit);
+  cursor: pointer;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-view table,
+.sources {
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.table-view th,
+.table-view td,
+.sources th,
+.sources td {
+  padding: 0.45rem 1.25rem 0.45rem 0;
+  border-bottom: 1px solid var(--hairline);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table-view .number {
+  padding-left: 1rem;
+  text-align: right;
+}
+
+.table-view small {
+  display: block;
+  color: var(--text-soft);
+}
+
+.sources thead th {
+  color: var(--text-soft);
+}
+
+.sources th,
+.sources td {
+  min-width: 9rem;
+}
+
+/* 短分析與說明 */
+
+.analysis > p,
+.analysis > ul,
+.notes > dl,
+.notes > p {
+  max-width: 44rem;
+}
+
+.analysis > p {
+  margin: 1rem 0;
+}
+
+.analysis figure {
+  margin: 2rem 0;
+}
+
+.analysis figcaption {
+  margin-bottom: 1rem;
+}
+
+.analysis figcaption .legend {
+  margin: 0.4rem 0 0;
+}
+
+.analysis h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.analysis ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.notes dt {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.notes dd {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.notes h2:not(:first-child) {
+  margin-top: 2.5rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .map-and-ranking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map {
+    height: 24rem;
+  }
+
+  .ranking {
+    max-height: 26rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .vacancy section,
+  .vacancy .analysis {
+    margin-top: 3rem;
+  }
+
+  .totals {
+    gap: 0.75rem 1.75rem;
+  }
+
+  .totals dd {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .totals strong {
+    font-size: 1.4rem;
+  }
+
+  .toolbar {
+    gap: 0.5rem;
+  }
+
+  .segmented button {
+    padding: 0 0.6rem;
+  }
+
+  .jump {
+    display: none;
+  }
+
+  /* 來源表改成一筆一段，不用左右捲動 */
+  .sources thead {
+    display: none;
+  }
+
+  .sources tr {
+    display: block;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .sources th,
+  .sources td {
+    display: block;
+    padding: 0.1rem 0;
+    border: 0;
+  }
+
+  .sources td::before {
+    content: attr(data-label) '　';
+    color: var(--text-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

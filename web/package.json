@@ -10,19 +10,26 @@
     "prebuild": "npm run copy-data",
     "build": "tsc -b && vite build",
     "lint": "oxlint --deny-warnings",
+    "test": "vitest run",
     "preview": "vite preview"
   },
   "dependencies": {
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
+    "maplibre-gl": "^6.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.98.0",
     "typescript": "~7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }
