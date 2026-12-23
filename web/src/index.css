@@ -1,0 +1,99 @@
+:root {
+  --night: #10162a;
+  --block: #1a2240;
+  --line: #333f66;
+  --text: #eef1fa;
+  --text-soft: #b4bdd6;
+  --window-lit: #ffd27a;
+
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+  line-height: 1.7;
+  background: var(--night);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 60rem;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: clamp(2rem, 8vw, 5rem) 1.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+main {
+  flex: 1;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 6vw, 3rem);
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  color: var(--text-soft);
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.lead {
+  margin: 0.75rem 0 0;
+  font-size: 1.1rem;
+  color: var(--text-soft);
+}
+
+.modules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+
+.modules li {
+  padding: 1.5rem;
+  background: var(--block);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.modules p {
+  margin: 0;
+}
+
+.modules .status {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--window-lit);
+}
+
+footer {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+footer p {
+  margin: 0;
+}

@@ -1,0 +1,35 @@
+[project]
+name = "housing-viz"
+version = "0.1.0"
+description = "雙北房市互動網站的資料處理流程"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=2.0.1",
+    "geopandas>=1.2.1",
+    "pandas>=3.1.2",
+    "pyarrow>=27.0.0",
+    "pyproj>=3.7.2",
+]
+
+[tool.uv]
+# 這是應用程式，不是要發佈的套件；用 `python -m pipeline.xxx` 執行
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "PTH"]  # PTH：路徑一律用 pathlib
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
