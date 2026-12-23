@@ -84,8 +84,10 @@
 - UI 文字為繁體中文，手機也要能操作
 
 **部署**
-- 目前的 workflow 用 GitHub Pages：推到 `main` 後，測試與建置都通過才部署（`.github/workflows/ci.yml`）
+- 網址：https://luck920415-star.github.io/housing-viz/
+- 用 GitHub Pages：推到 `main` 後，測試與建置都通過才部署（`.github/workflows/ci.yml`）
 - 前端用相對路徑（`base: './'`），要改用 Cloudflare Pages 時不用改前端
+- repo 是公開的。commit 一律用 GitHub noreply 信箱，在新電腦 clone 後要先設定 `git config --local user.name` 與 `user.email`
 
 ## 資料夾結構
 
@@ -183,7 +185,7 @@ housing-viz/
 
 依序進行，每個階段驗收後再進下一個。
 
-- [ ] **第零階段：骨架與部署**。`uv` 專案、Vite + React + TS、`.gitignore`、README 骨架、lint，並把空白首頁先部署上線。（骨架已完成，**部署還沒做**，等 GitHub repo 建好）
+- [x] **第零階段：骨架與部署**。`uv` 專案、Vite + React + TS、`.gitignore`、README 骨架、lint，並把空白首頁先部署上線。
 - [ ] **第一階段：資料可行性檢查**。兩份資料各下載一期，確認：低度使用住宅的檔案格式與切分層級、實價登錄門牌是否完整、門牌座標系統、門牌比對率。結果寫進 `docs/data_check.md`，**和計畫不符就先改計畫**。
 - [ ] **第二階段：空屋之城**。資料整理與對帳、城市夜景、比較互動、面量圖、資料說明、短分析，上線。
 - [ ] **第三階段：實價登錄清理**。讀取、清理、存成 Parquet、SQL 彙整、清理紀錄。
