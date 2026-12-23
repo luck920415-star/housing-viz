@@ -1,0 +1,36 @@
+{
+ "latest_period": "114H2",
+ "first_period": "109H1",
+ "homes_per_window": 100,
+ "low_use_kwh": 60,
+ "cities": [
+  "臺北市",
+  "新北市"
+ ],
+ "recomputed_periods": [
+  "112H2"
+ ],
+ "sources": [
+  {
+   "name": "低度使用(用電)住宅、待售新成屋",
+   "agency": "內政部不動產資訊平台",
+   "period": "109 年上半年到 114 年下半年",
+   "license": "網站標示著作權屬內政部，未標示開放授權條款",
+   "url": "https://pip.moi.gov.tw/Publicize/Info/Z2130"
+  },
+  {
+   "name": "房屋稅籍住宅類數量（依屋齡、依面積）",
+   "agency": "內政部不動產資訊平台",
+   "period": "109 年第 2 季到 114 年第 4 季",
+   "license": "網站標示著作權屬內政部，未標示開放授權條款",
+   "url": "https://pip.moi.gov.tw/"
+  },
+  {
+   "name": "鄉鎮市區界線(TWD97經緯度)",
+   "agency": "內政部國土測繪中心",
+   "period": "114 年 3 月 18 日版",
+   "license": "政府資料開放授權條款第 1 版",
+   "url": "https://data.gov.tw/dataset/7441"
+  }
+ ]
+}

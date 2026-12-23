@@ -4,13 +4,13 @@
 
 網站：https://luck920415-star.github.io/housing-viz/
 
-目前完成專案骨架與自動部署，兩個模組都還在製作中。
+空屋之城已經完成，房價猜猜看還在製作中。
 
 ## 模組
 
 | 模組 | 內容 | 範圍 | 狀態 |
 |---|---|---|---|
-| 空屋之城 | 用夜晚城市的窗戶呈現低度使用（用電）住宅，比較行政區與住宅類型 | 臺北市、新北市 | 製作中 |
+| 空屋之城 | 用夜晚城市的窗戶呈現低度使用（用電）住宅，比較行政區、屋齡與面積，附一篇短分析 | 臺北市、新北市 | 完成 |
 | 房價猜猜看 | 猜真實成交的每坪單價，和機器學習模型比較 | 臺北市 | 製作中 |
 
 低度使用住宅是用電量偏低的住宅，不等於空屋。
@@ -18,7 +18,7 @@
 ## 技術
 
 - 資料處理使用 Python、pandas、GeoPandas、DuckDB
-- 網站使用 Vite、React、TypeScript
+- 網站使用 Vite、React、TypeScript、Canvas、MapLibre GL JS、D3
 - 測試與部署使用 GitHub Actions、GitHub Pages
 
 ## 在本機執行
@@ -33,11 +33,20 @@ uv run pytest
 uv run ruff check .
 ```
 
+重新產生空屋之城的資料，要先把原始檔放進 `data/raw/`：
+
+```
+uv run python -m pipeline.vacancy.build
+uv run python -m pipeline.vacancy.boundary
+uv run python -m pipeline.vacancy.export
+```
+
 網站：
 
 ```
 cd web
 npm install
+npm test
 npm run dev
 ```
 
@@ -55,4 +64,6 @@ npm run dev
 
 - [資料字典](docs/data_dictionary.md)
 - [清理紀錄](docs/cleaning_log.md)
+- [資料可行性檢查](docs/data_check.md)
+- [SQL 查詢](pipeline/sql/README.md)
 - [模型說明](docs/model_card.md)
