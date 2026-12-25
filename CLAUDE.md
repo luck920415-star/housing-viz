@@ -31,6 +31,7 @@
   - 清理決策的理由與兩篇短分析的初稿
 - 第五階段的分工是「SQL 你寫，分析我寫」（Luke 於 2026-12-25 決定）。SQL、數字與圖由 Claude Code 做，短分析的文字由 Luke 寫在 `web/src/guess/analysisText.ts`，數字與提示在 `docs/analysis_age.md`。Claude Code 不代寫，除非 Luke 說直接寫。
 - Luke 於 2026-12-24 要求第二階段全部由 Claude Code 完成，所以空屋之城的 SQL 與短分析初稿是 Claude Code 寫的，Luke 要看過並修改短分析。第三階段的 SQL 也是 Luke 選擇由 Claude Code 寫、逐段說明（2026-12-25），說明在 `pipeline/sql/README.md`。之後的階段先問，不要直接沿用。
+- 第六階段的 README 由 Claude Code 寫初稿，Luke 修改（Luke 於 2026-12-25 決定）。
 - 每個任務結束時說明怎麼驗收：要跑的指令、要打開的頁面、要看的數字。
 - Luke 在家用 Mac、在工作地點用 Windows。路徑一律用 `pathlib`，流程步驟寫成 Python 指令，不要寫只能在某個作業系統跑的 shell script。
 
@@ -56,6 +57,8 @@
 | 臺北市行政區界、里界 | data.gov.tw / 臺北市資料大平臺 | 房價猜猜看底圖、彙整 | 12 個行政區 |
 | 雙北行政區界 | 內政部國土測繪中心「鄉鎮市區界線(TWD97經緯度)」data.gov.tw/dataset/7441 | 空屋之城面量圖 | 兩市取自同一份圖資，接縫已檢查 |
 | 臺北捷運車站出入口 | 臺北市資料大平臺 | 模型特徵 | 放在 `data/raw/mrt/`，cp950 編碼。廣慈/奉天宮站 115 年 8 月 30 日才通車，算距離時排除 |
+
+內政部不動產資訊平台的 robots.txt 不允許程式抓取匯出網址，所以空屋之城的原始檔一律用瀏覽器手動下載，不要寫程式去抓。實價登錄、門牌與捷運的下載網址寫在 `pipeline/update/sources.py`。
 
 網站頁尾列出每份資料的提供機關、資料期間與授權（多為政府資料開放授權條款第 1 版，要標示出處）。內政部不動產資訊平台只標示著作權屬內政部，沒有找到開放授權條款，照實標示。來源清單在 `pipeline/config.py` 的 `VACANCY_SOURCES`。
 
@@ -95,6 +98,13 @@
 - 前端用相對路徑（`base: './'`），要改用 Cloudflare Pages 時不用改前端
 - repo 是公開的。commit 一律用 GitHub noreply 信箱，在新電腦 clone 後要先設定 `git config --local user.name` 與 `user.email`
 
+**資料更新（Luke 於 2026-12-25 決定）**
+- 房價猜猜看自動重建，Luke 看過才合併。`.github/workflows/update.yml` 每月檢查一次，有新季檔就重建，結果推到 `data/<季別>` 分支並開 issue，不改 `main`、不部署。步驟見 `docs/update_guide.md`
+- 新增一季只改 `config.py` 的 `LVR_LATEST_SEASON`，季檔清單、交易日期與網站上的期間文字都由它推算
+- 模型的訓練、驗證與測試期固定，由 Luke 決定何時移動（`MODEL_PERIODS`）
+- 執行紀錄與附件是公開的，原始檔與 `data/interim/` 不可以上傳成附件，也不可以印出門牌或座標
+- 下載只用網站公開的下載網址，一次一個檔案，已有的不重抓
+
 ## 資料夾結構
 
 ```
@@ -112,6 +122,7 @@ housing-viz/
 │   ├── lvr/                  # 實價登錄：讀取、清理、地理編碼
 │   ├── model/                # 房價模型
 │   ├── guess/                # 房價猜猜看的題庫
+│   ├── update/               # 檢查新季檔、下載、重建、更新報告
 │   ├── sql/                  # DuckDB 查詢
 │   └── config.py             # 縣市、年份、排除條件等設定
 ├── notebooks/                # 探索分析
@@ -120,7 +131,10 @@ housing-viz/
 │   ├── data_dictionary.md    # 每個輸出檔的欄位說明
 │   ├── cleaning_log.md       # 每道篩選剩下多少筆
 │   ├── model_card.md         # 模型說明、表現、限制
-│   └── analysis_age.md       # 短分析的數字與寫作筆記
+│   ├── analysis_age.md       # 短分析的數字與寫作筆記
+│   ├── update_guide.md       # 自動與手動更新的步驟
+│   ├── tableau_guide.md      # 用 data/processed 做 Tableau 儀表板的說明
+│   └── images/               # README 的截圖
 ├── web/
 │   ├── public/data/          # 建置時自動從 data/processed 複製，不進 git
 │   └── src/
@@ -212,7 +226,7 @@ housing-viz/
 - [x] **第三階段：實價登錄清理**。讀取、清理、存成 Parquet、SQL 彙整、清理紀錄。
 - [x] **第四階段：地理編碼與模型**。門牌比對、捷運距離、三個模型、SHAP、模型說明。
 - [ ] **第五階段：房價猜猜看**。出題、作答、揭曉、SHAP 圖、計分、短分析。
-- [ ] **第六階段：自動化與作品集包裝**。GitHub Actions 按季重建資料（先測試 GitHub 的主機連不連得到內政部網站，連不到就維持本機更新）；README 補成完整說明；Tableau Public 儀表板由 Luke 用 `data/processed/` 的資料做。
+- [ ] **第六階段：自動化與作品集包裝**。GitHub Actions 按季重建資料（2026-12-25 測試，GitHub 的主機連得到實價登錄與臺北市資料大平臺）；README 補成完整說明；Tableau Public 儀表板由 Luke 用 `data/processed/` 的資料做。
 
 第二階段完成就已經是一個完整的作品，後面做不完也不影響。
 
@@ -236,6 +250,8 @@ uv run python -m pipeline.lvr.geocode        # 實價登錄：門牌比對座標
 uv run python -m pipeline.lvr.geocode_check  # 實價登錄：抽 30 筆畫在地圖上檢查，要連網路
 uv run python -m pipeline.model.train        # 房價模型：訓練、評估、SHAP，約 2 分鐘
 uv run python -m pipeline.guess.export       # 房價猜猜看：抽題、檢查、輸出題庫
+uv run python -m pipeline.update.check       # 檢查實價登錄有沒有新季檔
+uv run python -m pipeline.update.rebuild --season 115S4   # 下載新季檔，重跑上面實價登錄之後的步驟，寫更新報告
 
 cd web
 npm install                  # 安裝前端套件

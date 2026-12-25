@@ -1,31 +1,101 @@
 # 雙北房市互動網站
 
-以臺北市與新北市為範圍的互動式房市資料網站。資料處理、模型與前端都放在這個 repo，網站本身是靜態網站，沒有後端。
+用互動的方式看臺北市與新北市的住宅使用與房價資料。資料處理、模型與前端都在這個 repo，網站是靜態網站，沒有後端。
 
 網站：https://luck920415-star.github.io/housing-viz/
 
-兩個模組都可以使用，房價猜猜看的短分析還在寫。
+## 兩個模組
 
-## 模組
+### 空屋之城
 
-| 模組 | 內容 | 範圍 | 狀態 |
-|---|---|---|---|
-| 空屋之城 | 用夜晚城市的窗戶呈現低度使用（用電）住宅，比較行政區、屋齡與面積，附一篇短分析 | 臺北市、新北市 | 完成 |
-| 房價猜猜看 | 從方格位置與房屋條件猜真實成交的每坪單價，和機器學習模型比誰接近，揭曉後可以看模型怎麼猜 | 臺北市 | 遊戲完成，短分析撰寫中 |
+![夜晚的城市，每個行政區是一個街區，暗窗代表低度使用住宅](docs/images/vacancy_city.png)
 
-低度使用住宅是用電量偏低的住宅，不等於空屋。
+把雙北 41 個行政區畫成夜晚的街區。一扇窗代表 100 宅，暗窗是低度使用（用電）住宅，也就是平均每月用電在 60 度以下的住宅。可以切換比率與宅數、把兩個行政區並排，也可以看屋齡與面積的差異。低度使用住宅是用電量偏低的住宅，不等於空屋。
 
-## 技術
+### 房價猜猜看
 
-- 資料處理使用 Python、pandas、GeoPandas、DuckDB
-- 網站使用 Vite、React、TypeScript、Canvas、MapLibre GL JS、D3
-- 測試與部署使用 GitHub Actions、GitHub Pages
+![答案揭曉的畫面，左邊是地圖上的方格，右邊是實際價格、玩家與模型的猜測](docs/images/guess_reveal.png)
+
+地圖上出現一筆臺北市的真實成交，玩家依位置與房屋條件猜每坪單價，再和機器學習模型比誰接近。揭曉後可以看模型怎麼一步一步算出它的預測。題庫有 300 題，12 個行政區各 25 題，全部來自模型訓練時沒有看過的期間。
+
+附的短分析「老房子每坪一定比較便宜嗎？」還在撰寫。
+
+## 看到什麼
+
+低度使用住宅，114 年下半年：
+
+- 臺北市有 58,648 宅，比率 6.39%。新北市有 119,168 宅，比率 6.84%。全國是 9.44%。
+- 各區的差異大。比率最高的是萬里區 30.82%，有 2,673 宅。最低的是蘆洲區 3.85%，有 2,796 宅，宅數反而比萬里區多。
+- 兩市比率最高的都是屋齡 5 年以下的住宅，臺北市 9.28%、新北市 12.72%，但估計只占低度使用住宅的 5.1% 與 11.0%。占最多的是屋齡超過 40～50 年的住宅，分別約 35.1% 與 24.9%，因為這個屋齡的住宅本來就最多。
+
+房價模型，用 114 年第 3 季到 115 年第 1 季的 5,479 筆交易測試：
+
+| 模型 | 中位數誤差 | 誤差在 10% 以內 |
+|---|---|---|
+| 同區同型態中位數 | 15.03% | 34.68% |
+| 特徵價格迴歸 | 11.52% | 44.04% |
+| LightGBM | 6.95% | 65.78% |
+
+遊戲裡的對手是另外訓練的 LightGBM，位置只給到玩家看得到的 200 公尺方格，中位數誤差是 7.01%。
+
+## 資料怎麼變成網站
+
+```mermaid
+flowchart LR
+  A[官方原始檔<br>data/raw] --> B[pandas<br>清理與對帳]
+  B --> C[Parquet<br>data/interim]
+  C --> D[DuckDB SQL<br>彙整]
+  C --> E[門牌比對<br>捷運距離]
+  E --> F[三個模型<br>SHAP]
+  F --> G[抽題與<br>位置模糊化]
+  D --> H[JSON<br>data/processed]
+  F --> H
+  G --> H
+  H --> I[React 靜態網站]
+```
+
+網站上的數字全部來自 `data/processed/`，沒有手動輸入的數字。
+
+- 清理：臺北市 27 份實價登錄季檔共 169,444 筆，經過 12 道篩選剩下 64,261 筆。每一道排除幾筆、為什麼排除，都寫在 [清理紀錄](docs/cleaning_log.md)。
+- 對帳：空屋之城 41 區的宅數加總後，和官方的兩市宅數逐期核對，全部相同。過程中發現官方 CSV 有兩處比率錯誤，已和簡冊核對後改用重算值。
+- SQL：彙整查詢放在 [pipeline/sql/](pipeline/sql/README.md)。實價登錄的查詢另外用 pandas 從逐筆資料重算，兩邊的結果一致才輸出。
+- 地理編碼：把交易門牌和臺北市的門牌位置資料比對，99.82% 可以比對到號。
+- 模型：依交易時間切分訓練、驗證與測試期，不隨機切分，避免用未來的資料預測過去。做法、表現與限制寫在 [模型說明](docs/model_card.md)。
+- 隱私：輸出的檔案沒有門牌號碼與精確座標。遊戲只顯示 200 公尺方格，方格裡門牌太少的交易不出題。
+- 測試：清理規則、模型、題庫與前端都有測試。文件裡的筆數與模型表現也會和資料檔核對，兩邊不一致時測試不會通過。
+
+## 限制
+
+- 低度使用住宅的宅數是官方推估值。屋齡別的宅數是本專案用官方比率乘上住宅數量估算的，網站上有標明。
+- 清理時排除了 48.3% 含車位的交易，因為車位的價格或面積沒有分開填寫，算不出不含車位的單價。
+- 資料沒有屋況、裝潢、採光與景觀，模型也就沒有考慮這些條件。
+- 模型不適用透天厝、預售屋與親友間交易，也不是估價工具。
+- 模型的拆解說明它依賴哪些資訊，不代表那些條件造成房價高低。
+
+## 資料更新
+
+實價登錄每季發布一次。GitHub Actions 每月檢查有沒有新季檔，有的話就自動下載、清理、訓練並執行測試，把結果放到新的分支，再開一個 issue 列出數字的變化。看過並改好文件後才合併上線。空屋之城的資料要用瀏覽器下載，因為來源網站不允許程式抓取。兩種做法都寫在 [資料更新指南](docs/update_guide.md)。
+
+## 使用的工具
+
+- 資料處理用 Python、pandas、GeoPandas、DuckDB
+- 模型用 statsmodels、LightGBM
+- 網站用 TypeScript、React、Vite、Canvas、MapLibre GL JS、D3
+- 測試與部署用 pytest、Vitest、GitHub Actions、GitHub Pages
 
 ## 在本機執行
 
 需要先安裝 [uv](https://docs.astral.sh/uv/) 與 [Node.js](https://nodejs.org/) 22.12 以上版本。以下指令在 macOS 與 Windows 都一樣。
 
-資料端：
+只看網站不需要原始資料，處理好的檔案已經在 repo 裡：
+
+```
+cd web
+npm install
+npm run dev
+```
+
+執行測試與檢查：
 
 ```
 uv sync
@@ -33,52 +103,43 @@ uv run pytest
 uv run ruff check .
 ```
 
-重新產生空屋之城的資料，要先把原始檔放進 `data/raw/`：
+重新產生房價猜猜看的全部資料，會自動下載缺少的原始檔，共約 320 MB：
 
 ```
-uv run python -m pipeline.vacancy.build
-uv run python -m pipeline.vacancy.boundary
-uv run python -m pipeline.vacancy.export
+uv run python -m pipeline.update.rebuild --season 115S3
 ```
 
-重新清理實價登錄，季檔放在 `data/raw/lvr/<年季>/`：
-
-```
-uv run python -m pipeline.lvr.build
-uv run python -m pipeline.lvr.export
-```
-
-比對門牌座標、訓練房價模型並產生題庫，門牌位置資料放在 `data/raw/address/`，捷運出入口放在 `data/raw/mrt/`：
-
-```
-uv run python -m pipeline.lvr.geocode
-uv run python -m pipeline.model.train
-uv run python -m pipeline.guess.export
-```
-
-網站：
-
-```
-cd web
-npm install
-npm test
-npm run dev
-```
+各步驟單獨執行的指令，以及空屋之城的更新方式，見 [資料更新指南](docs/update_guide.md)。
 
 ## 資料夾
 
 | 路徑 | 內容 |
 |---|---|
-| `pipeline/` | 資料清理、地理編碼、模型、出題與 SQL |
-| `data/processed/` | 網站使用的資料，網站上的數字都來自這裡 |
+| `pipeline/` | 資料清理、地理編碼、模型、出題、更新與 SQL |
+| `data/processed/` | 網站使用的資料 |
 | `data/raw/`、`data/interim/` | 原始檔與中間產物，不進 git |
-| `docs/` | 資料字典、清理紀錄、模型說明 |
+| `docs/` | 說明文件 |
+| `tests/` | 資料端的測試 |
 | `web/` | 網站前端 |
 
 ## 文件
 
-- [資料字典](docs/data_dictionary.md)
-- [清理紀錄](docs/cleaning_log.md)
-- [資料可行性檢查](docs/data_check.md)
-- [SQL 查詢](pipeline/sql/README.md)
-- [模型說明](docs/model_card.md)
+- [清理紀錄](docs/cleaning_log.md)，每道篩選的筆數與理由
+- [模型說明](docs/model_card.md)，三個模型的做法、表現與限制
+- [資料字典](docs/data_dictionary.md)，每個輸出檔的欄位
+- [SQL 查詢](pipeline/sql/README.md)，查詢的內容與寫法
+- [資料更新指南](docs/update_guide.md)，自動與手動更新的步驟
+- [Tableau 使用說明](docs/tableau_guide.md)，用同一批資料做儀表板
+- [資料可行性檢查](docs/data_check.md)，開始之前對資料來源的檢查
+
+## 資料來源
+
+| 資料 | 提供機關 | 授權 |
+|---|---|---|
+| [低度使用（用電）住宅](https://pip.moi.gov.tw/Publicize/Info/Z2130)、[房屋稅籍住宅類數量](https://pip.moi.gov.tw/) | 內政部不動產資訊平台 | 網站標示著作權屬內政部，未標示開放授權條款 |
+| [不動產買賣實價登錄批次資料](https://data.gov.tw/dataset/77051) | 內政部地政司 | 政府資料開放授權條款第 1 版 |
+| [鄉鎮市區界線](https://data.gov.tw/dataset/7441) | 內政部國土測繪中心 | 政府資料開放授權條款第 1 版 |
+| [臺北市門牌位置數值資料](https://data.gov.tw/dataset/155472) | 臺北市政府民政局 | 政府資料開放授權條款第 1 版 |
+| [臺北捷運車站出入口座標](https://data.gov.tw/dataset/128428) | 臺北大眾捷運股份有限公司 | 政府資料開放授權條款第 1 版 |
+
+地圖底圖使用 [OpenFreeMap](https://openfreemap.org/)，© [OpenMapTiles](https://openmaptiles.org/)，資料來自 [OpenStreetMap](https://www.openstreetmap.org/copyright)。
