@@ -143,6 +143,56 @@ LVR_SOURCE = {
     "url": "https://data.gov.tw/dataset/77051",
 }
 
+# ---- 捷運 ----
+MRT_FILE = "臺北捷運車站出入口座標_1150804.csv"
+# 檔案裡有、但最後一筆交易之後才通車的車站，算距離時排除。
+# 廣慈/奉天宮站在 2026-08-30 通車（中央社 https://cna.com.tw/news/aloc/202608300078.aspx）
+MRT_EXCLUDED_STATIONS = ["廣慈/奉天宮"]
+MRT_SOURCE = {
+    "name": "臺北捷運車站出入口座標",
+    "agency": "臺北大眾捷運股份有限公司",
+    "period": "115 年 8 月 4 日版",
+    "license": "政府資料開放授權條款第 1 版",
+    "url": "https://data.gov.tw/dataset/128428",
+}
+ADDRESS_SOURCE = {
+    "name": "臺北市門牌位置數值資料",
+    "agency": "臺北市政府民政局",
+    "period": "115 年 12 月 2 日版",
+    "license": "政府資料開放授權條款第 1 版",
+    "url": "https://data.gov.tw/dataset/155472",
+}
+
+# ---- 房價模型 ----
+# 依交易季別切分（Luke 於 2026-12-25 決定）。115Q2 還沒申報齊，不使用
+MODEL_PERIODS = {
+    "train": ("109Q1", "113Q4"),
+    "valid": ("114Q1", "114Q2"),
+    "test": ("114Q3", "115Q1"),
+}
+# 離群值門檻只用訓練期計算，而且只從訓練資料排除
+MODEL_OUTLIER_IQR = 3
+# 簡單規則用訓練期最後幾季的中位數，少於這個筆數就改用全市同型態的中位數
+RULE_QUARTERS = 4
+RULE_MIN_SALES = 10
+# 房價指數以訓練期最後幾季的平均當作預測時的價格水準
+INDEX_BASE_QUARTERS = 2
+INDEX_BASE_CANDIDATES = [1, 2, 4]
+MODEL_SEED = 2026
+# LightGBM 的設定在驗證期挑，取中位數絕對百分比誤差最小的一組
+TREE_PARAMS = {
+    "learning_rate": 0.05,
+    "feature_fraction": 0.8,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+}
+TREE_CANDIDATES = [
+    {"num_leaves": leaves, "min_data_in_leaf": size}
+    for leaves in (31, 63, 127)
+    for size in (20, 50)
+]
+TREE_MAX_ROUNDS = 3000
+
 # 臺北市門牌位置資料用的行政區代碼
 TAIPEI_DISTRICT_CODES = {
     "63000010": "松山區",

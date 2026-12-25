@@ -7,10 +7,13 @@ requires-python = ">=3.11"
 dependencies = [
     "duckdb>=2.0.1",
     "geopandas>=1.2.1",
+    "lightgbm>=4.7.0",
     "pandas>=3.1.2",
     "pdfplumber>=0.11.11",
+    "pillow>=13.0.0",
     "pyarrow>=27.0.0",
     "pyproj>=3.7.2",
+    "statsmodels>=0.15.0",
 ]
 
 [tool.uv]

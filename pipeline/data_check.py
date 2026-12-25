@@ -10,6 +10,7 @@ from pyproj import Transformer
 
 from pipeline import config
 from pipeline.lvr.address import door_key, lane_key, road_key
+from pipeline.lvr.geocode import read_points
 
 LVR_SEASONS = ["109S4", "115S2"]
 VACANCY_PERIOD = "114H2"
@@ -55,23 +56,10 @@ def read_lvr(season: str) -> pd.DataFrame:
 
 def read_address_points() -> pd.DataFrame:
     """讀門牌位置檔，每個門牌（到號）留一列。"""
-    path = next((config.RAW_DIR / "address").glob("*.CSV"))
-    raw = pd.read_csv(path, dtype=str, encoding="utf-8").fillna("")
+    points = read_points()
     print_title("臺北市門牌位置資料")
-    print(f"{path.name}：{len(raw):,} 列")
+    print(f"門牌資料：{len(points):,} 列")
 
-    points = pd.DataFrame(
-        {
-            "district": raw["鄉鎮市區代碼"].map(config.TAIPEI_DISTRICT_CODES),
-            "address": raw["街路段"]
-            + raw["巷"]
-            + raw["弄"]
-            + raw["號"].str.partition("號")[0]
-            + "號",
-            "x": raw["橫座標"].astype(float),
-            "y": raw["縱座標"].astype(float),
-        }
-    )
     grouped = points.groupby(["district", "address"])
     spread = (grouped[["x", "y"]].max() - grouped[["x", "y"]].min()).max(axis=1)
     print(f"到號的門牌：{len(spread):,} 個")

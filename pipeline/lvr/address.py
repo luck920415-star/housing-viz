@@ -14,7 +14,14 @@ VARIANTS = str.maketrans({"台": "臺", "舘": "館", "\ue16d": "館", "厦": "�
 
 ARABIC_SECTION = re.compile(r"(\d+)段")
 CITY_PREFIX = re.compile(r"^臺北市")
-DISTRICT_PREFIX = re.compile(r"^..區")
+DISTRICT_PREFIX = re.compile(r"^(?:..區)+")
+VILLAGE_PREFIX = re.compile(r"^..里(?=.+[路街])")
+
+# 有些季檔的造字變成問號或方框，只剩前後文可以判斷是哪條路
+LOST_CHARACTERS = [
+    (re.compile(r"[?□]m?門街"), "廈門街"),
+    (re.compile(r"公[?□]路"), "公館路"),
+]
 
 ROAD_PATTERN = re.compile(r"^(?P<road>.*?(?:段|路|街|大道))(?=\d|臨|$)")
 LANE_PATTERN = re.compile(r"^(?P<lane>.*?\d+巷(?:\d+弄)?)")
@@ -29,12 +36,15 @@ def _section_to_chinese(match: re.Match) -> str:
 
 
 def normalize(address: str) -> str:
-    """統一全形半形、異體字、段的數字，並去掉縣市與行政區。"""
+    """統一全形半形、異體字、段的數字，並去掉縣市、行政區與里。"""
     text = unicodedata.normalize("NFKC", address)
     text = re.sub(r"\s+", "", text)
     text = text.translate(VARIANTS)
     text = CITY_PREFIX.sub("", text)
     text = DISTRICT_PREFIX.sub("", text)
+    text = VILLAGE_PREFIX.sub("", text)
+    for pattern, road in LOST_CHARACTERS:
+        text = pattern.sub(road, text)
     text = ARABIC_SECTION.sub(_section_to_chinese, text)
     return text
 

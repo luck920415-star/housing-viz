@@ -1,0 +1,22 @@
+[
+ {
+  "level":"exact",
+  "sales":64147,
+  "share":0.9982
+ },
+ {
+  "level":"lane",
+  "sales":45,
+  "share":0.0007
+ },
+ {
+  "level":"road",
+  "sales":56,
+  "share":0.0009
+ },
+ {
+  "level":"failed",
+  "sales":13,
+  "share":0.0002
+ }
+]
