@@ -1,0 +1,80 @@
+[
+ {
+  "step": "原始資料",
+  "before": null,
+  "removed": null,
+  "after": 169444
+ },
+ {
+  "step": "編號不重複",
+  "before": 169444,
+  "removed": 0,
+  "after": 169444
+ },
+ {
+  "step": "交易日期有效",
+  "before": 169444,
+  "removed": 1,
+  "after": 169443
+ },
+ {
+  "step": "交易日期在分析期間內",
+  "before": 169443,
+  "removed": 13147,
+  "after": 156296
+ },
+ {
+  "step": "交易標的是房地",
+  "before": 156296,
+  "removed": 26364,
+  "after": 129932
+ },
+ {
+  "step": "住宅大樓、華廈、公寓",
+  "before": 129932,
+  "removed": 3920,
+  "after": 126012
+ },
+ {
+  "step": "不是預售屋或分件登記",
+  "before": 126012,
+  "removed": 12135,
+  "after": 113877
+ },
+ {
+  "step": "只有一棟建物",
+  "before": 113877,
+  "removed": 3402,
+  "after": 110475
+ },
+ {
+  "step": "不是特殊交易",
+  "before": 110475,
+  "removed": 15246,
+  "after": 95229
+ },
+ {
+  "step": "住家用或住商用",
+  "before": 95229,
+  "removed": 18090,
+  "after": 77139
+ },
+ {
+  "step": "車位價格與面積分得開",
+  "before": 77139,
+  "removed": 12198,
+  "after": 64941
+ },
+ {
+  "step": "單一地上樓層",
+  "before": 64941,
+  "removed": 673,
+  "after": 64268
+ },
+ {
+  "step": "內容不重複",
+  "before": 64268,
+  "removed": 7,
+  "after": 64261
+ }
+]

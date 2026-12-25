@@ -1,0 +1,173 @@
+[
+ {
+  "city":"臺北市",
+  "home_type":"住宅大樓",
+  "group_order":1,
+  "group_name":"未滿 5 年",
+  "sale_count":860,
+  "type_share":27.1,
+  "median_price":117.3
+ },
+ {
+  "city":"臺北市",
+  "home_type":"住宅大樓",
+  "group_order":2,
+  "group_name":"5 到 10 年",
+  "sale_count":285,
+  "type_share":9.0,
+  "median_price":104.4
+ },
+ {
+  "city":"臺北市",
+  "home_type":"住宅大樓",
+  "group_order":3,
+  "group_name":"10 到 20 年",
+  "sale_count":698,
+  "type_share":22.0,
+  "median_price":96.0
+ },
+ {
+  "city":"臺北市",
+  "home_type":"住宅大樓",
+  "group_order":4,
+  "group_name":"20 到 30 年",
+  "sale_count":339,
+  "type_share":10.7,
+  "median_price":83.1
+ },
+ {
+  "city":"臺北市",
+  "home_type":"住宅大樓",
+  "group_order":5,
+  "group_name":"30 到 40 年",
+  "sale_count":364,
+  "type_share":11.5,
+  "median_price":84.8
+ },
+ {
+  "city":"臺北市",
+  "home_type":"住宅大樓",
+  "group_order":6,
+  "group_name":"40 到 50 年",
+  "sale_count":592,
+  "type_share":18.6,
+  "median_price":82.5
+ },
+ {
+  "city":"臺北市",
+  "home_type":"住宅大樓",
+  "group_order":7,
+  "group_name":"50 年以上",
+  "sale_count":38,
+  "type_share":1.2,
+  "median_price":98.3
+ },
+ {
+  "city":"臺北市",
+  "home_type":"公寓",
+  "group_order":3,
+  "group_name":"10 到 20 年",
+  "sale_count":3,
+  "type_share":0.1,
+  "median_price":null
+ },
+ {
+  "city":"臺北市",
+  "home_type":"公寓",
+  "group_order":4,
+  "group_name":"20 到 30 年",
+  "sale_count":8,
+  "type_share":0.3,
+  "median_price":null
+ },
+ {
+  "city":"臺北市",
+  "home_type":"公寓",
+  "group_order":5,
+  "group_name":"30 到 40 年",
+  "sale_count":181,
+  "type_share":7.6,
+  "median_price":56.2
+ },
+ {
+  "city":"臺北市",
+  "home_type":"公寓",
+  "group_order":6,
+  "group_name":"40 到 50 年",
+  "sale_count":1286,
+  "type_share":54.0,
+  "median_price":59.6
+ },
+ {
+  "city":"臺北市",
+  "home_type":"公寓",
+  "group_order":7,
+  "group_name":"50 年以上",
+  "sale_count":904,
+  "type_share":38.0,
+  "median_price":70.9
+ },
+ {
+  "city":"臺北市",
+  "home_type":"華廈",
+  "group_order":1,
+  "group_name":"未滿 5 年",
+  "sale_count":138,
+  "type_share":7.1,
+  "median_price":105.7
+ },
+ {
+  "city":"臺北市",
+  "home_type":"華廈",
+  "group_order":2,
+  "group_name":"5 到 10 年",
+  "sale_count":112,
+  "type_share":5.8,
+  "median_price":89.6
+ },
+ {
+  "city":"臺北市",
+  "home_type":"華廈",
+  "group_order":3,
+  "group_name":"10 到 20 年",
+  "sale_count":336,
+  "type_share":17.3,
+  "median_price":88.8
+ },
+ {
+  "city":"臺北市",
+  "home_type":"華廈",
+  "group_order":4,
+  "group_name":"20 到 30 年",
+  "sale_count":182,
+  "type_share":9.4,
+  "median_price":79.6
+ },
+ {
+  "city":"臺北市",
+  "home_type":"華廈",
+  "group_order":5,
+  "group_name":"30 到 40 年",
+  "sale_count":358,
+  "type_share":18.5,
+  "median_price":79.2
+ },
+ {
+  "city":"臺北市",
+  "home_type":"華廈",
+  "group_order":6,
+  "group_name":"40 到 50 年",
+  "sale_count":748,
+  "type_share":38.6,
+  "median_price":77.6
+ },
+ {
+  "city":"臺北市",
+  "home_type":"華廈",
+  "group_order":7,
+  "group_name":"50 年以上",
+  "sale_count":63,
+  "type_share":3.3,
+  "median_price":88.5
+ }
+]

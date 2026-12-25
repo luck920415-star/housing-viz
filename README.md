@@ -4,7 +4,7 @@
 
 網站：https://luck920415-star.github.io/housing-viz/
 
-空屋之城已經完成，房價猜猜看還在製作中。
+空屋之城已經完成。房價猜猜看還在製作中，目前完成實價登錄的清理與彙整。
 
 ## 模組
 
@@ -39,6 +39,13 @@ uv run ruff check .
 uv run python -m pipeline.vacancy.build
 uv run python -m pipeline.vacancy.boundary
 uv run python -m pipeline.vacancy.export
+```
+
+重新清理實價登錄，季檔放在 `data/raw/lvr/<年季>/`：
+
+```
+uv run python -m pipeline.lvr.build
+uv run python -m pipeline.lvr.export
 ```
 
 網站：

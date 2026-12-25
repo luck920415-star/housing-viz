@@ -82,3 +82,109 @@
 | `cities` | 空屋之城涵蓋的縣市 |
 | `recomputed_periods` | 比率改用重算值的期別 |
 | `sources` | 資料名稱、提供機關、資料期間、授權與網址 |
+
+## 實價登錄的 JSON
+
+- 產生指令：`uv run python -m pipeline.lvr.build`，再執行 `uv run python -m pipeline.lvr.export`
+- 資料來源：內政部地政司「不動產買賣實價登錄批次資料」，臺北市 109 年第 1 季到 115 年第 3 季的季檔，政府資料開放授權條款第 1 版
+- 範圍：臺北市 12 個行政區的住宅大樓、華廈與公寓，交易日期在 109 年第 1 季到 115 年第 2 季，篩選條件見 [cleaning_log.md](cleaning_log.md)
+- 內容只有彙整結果，沒有門牌、編號與逐筆交易
+
+共同欄位：
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `city`、`district` | 文字 | 縣市、行政區 |
+| `home_type` | 文字 | 住宅大樓、華廈或公寓。`quarterly.json` 另外有 `全部` |
+| `sale_quarter` | 文字 | 交易日期所在的季別，`115Q2` 代表 115 年第 2 季 |
+| `sale_count` | 整數 | 成交筆數 |
+| `median_price` | 數字 | 單價中位數，單位是萬元／坪，不含車位 |
+
+單價中位數沒有控制屋齡、屋況與樓層。`district_quarter.json` 與 `age.json` 裡少於 10 筆的組別，中位數是空值。
+
+### lvr/quarterly.json
+
+一列代表一季的一種型態，共 104 列。
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `lower_price`、`upper_price` | 數字 | 單價的第 25 與第 75 百分位數 |
+| `yearly_change` | 數字 | 中位數和前一年同一季相比的變化，單位是 %，109 年是空值 |
+| `is_partial` | 是非 | 這一季是否還沒申報齊 |
+
+### lvr/district.json
+
+一列代表一個行政區，共 12 列。最近四季是 `first_quarter` 到 `last_quarter`，前四季是再往前的四季。
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `sale_count`、`previous_count` | 整數 | 最近四季、前四季的筆數 |
+| `median_price`、`previous_price` | 數字 | 最近四季、前四季的單價中位數 |
+| `change` | 數字 | 兩段期間中位數的變化，單位是 % |
+| `gap_from_city` | 數字 | 最近四季的中位數和全市中位數的差距，單位是 % |
+| `new_share`、`previous_new_share` | 數字 | 屋齡未滿 5 年的百分比，分母是有完工日期的交易。用來判斷單價變化是否和新屋變多同時發生 |
+| `price_rank` | 整數 | 單價由高到低的排名 |
+
+### lvr/district_quarter.json
+
+一列代表一個行政區、一種型態的一季，共 936 列。沒有成交的組合也保留，筆數是 0。
+
+### lvr/age.json
+
+一列代表最近四季一種型態的一個屋齡組，共 19 列，沒有成交的組合不列。`type_share` 是該屋齡組占同型態的百分比。沒有完工日期的交易不計入。
+
+### lvr/addition.json
+
+一列代表一種型態的一種增建，共 12 列，只計算 109 年第 3 季以後的交易。
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `addition` | 文字 | 陽台外推、夾層、頂樓加蓋或其他增建 |
+| `type_share` | 數字 | 占同型態交易的百分比。一筆可能有好幾種增建，加總會超過實際有增建的比例 |
+| `price_gap` | 數字 | 和同區、同型態、同年、沒有任何增建的中位數相比，差距的中位數，單位是 %。只是兩組的差異，不代表增建造成價格變動 |
+| `compared_count` | 整數 | 找得到比較基準的筆數 |
+
+### lvr/filing_lag.json
+
+一列代表一季，共 26 列，用來判斷最近的季別申報齊了沒有。
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `observed_lag` | 整數 | 手上最新的季檔距離這一季有幾季 |
+| `same_quarter`、`one_later`、`two_later`、`three_or_more_later` | 數字 | 交易出現在同一季、後一季、後兩季、後三季以上季檔的百分比，還沒有季檔可看的是空值 |
+
+### lvr/cleaning_steps.json 與 lvr/cleaning_special.json
+
+`cleaning_steps.json` 是每道篩選的 `step`、`before`、`removed`、`after`。`cleaning_special.json` 是各類特殊交易的 `category` 與 `matched`。
+
+### lvr/meta.json
+
+| 欄位 | 說明 |
+|---|---|
+| `sale_count` | 清理後的總筆數 |
+| `first_quarter`、`last_quarter` | 最早與最晚的季別 |
+| `min_group_size` | 公布中位數需要的最少筆數 |
+| `cities` | 涵蓋的縣市 |
+| `sources` | 資料名稱、提供機關、資料期間、授權與網址 |
+
+## 只留在本機的逐筆資料
+
+`data/interim/lvr/sale.parquet` 一列代表一筆清理後的交易，有完整門牌，不進 git，也不給前端使用。
+
+| 欄位 | 說明 |
+|---|---|
+| `sale_id`、`address`、`note` | 實價登錄的編號、門牌與備註原文 |
+| `sale_date`、`sale_year`、`sale_quarter` | 交易日期、民國年、季別 |
+| `file_season`、`filing_lag` | 出自哪一份季檔，和交易那一季相差幾季 |
+| `home_type`、`is_type_from_floors` | 型態，以及是否由套房依總樓層歸類 |
+| `main_use` | 登記用途 |
+| `floor`、`total_floors`、`is_ground_floor` | 樓層、總樓層、是否一樓 |
+| `built_date`、`age_years` | 完工日期、交易時的屋齡（年） |
+| `rooms`、`living_rooms`、`bathrooms` | 房、廳、衛的數量 |
+| `has_elevator`、`has_management` | 有無電梯、管理組織，空值代表沒有填 |
+| `has_parking` | 是否含車位 |
+| `area_ping`、`home_price_wan`、`unit_price` | 不含車位的坪數、總價（萬元）、單價（萬元／坪） |
+| `is_price_outlier`、`is_tiny_area` | 單價離群、未滿 5 坪的旗標，只供檢視 |
+| `has_addition` | 備註有任何一種增建 |
+| `has_balcony_addition`、`has_mezzanine`、`has_rooftop_addition`、`has_other_addition`、`has_unspecified_addition` | 陽台外推、夾層、頂樓加蓋、其他增建、沒有寫種類的增建 |
+| `has_lease`、`is_bare_shell`、`price_includes_extras` | 備註寫含租約、毛胚屋、總價含裝潢或稅費等項目 |

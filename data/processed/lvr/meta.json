@@ -1,0 +1,18 @@
+{
+ "sale_count": 64261,
+ "first_quarter": "109Q1",
+ "last_quarter": "115Q2",
+ "min_group_size": 10,
+ "cities": [
+  "臺北市"
+ ],
+ "sources": [
+  {
+   "name": "不動產買賣實價登錄批次資料",
+   "agency": "內政部地政司",
+   "period": "季檔 109 年第 1 季到 115 年第 3 季，交易日期 109 年第 1 季到 115 年第 2 季",
+   "license": "政府資料開放授權條款第 1 版",
+   "url": "https://data.gov.tw/dataset/77051"
+  }
+ ]
+}
