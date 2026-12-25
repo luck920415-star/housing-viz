@@ -32,14 +32,16 @@ def recent_quarters(sales: pd.DataFrame, count: int) -> list[str]:
     return sorted(sales["sale_quarter"].unique())[-count:]
 
 
-def compare(table: pd.DataFrame, expected: pd.Series, column: str) -> None:
+def compare(
+    table: pd.DataFrame, expected: pd.Series, column: str, tolerance: float = ROUNDING
+) -> None:
     """用同樣的分組欄位對齊後逐列比較，兩邊的空值也要一致。"""
     actual = table.set_index(expected.index.names)[column]
     require(set(actual.index) == set(expected.index), f"{column} 的分組和重算結果不同")
     expected = expected.reindex(actual.index)
     require((actual.isna() == expected.isna()).all(), f"{column} 的空值和重算結果不同")
     gap = (actual - expected).abs().max()
-    require(pd.isna(gap) or gap <= ROUNDING, f"{column} 和重算結果最多差 {gap:.3f}")
+    require(pd.isna(gap) or gap <= tolerance, f"{column} 和重算結果最多差 {gap:.3f}")
 
 
 def median_or_missing(groups) -> pd.Series:
@@ -113,6 +115,42 @@ def check_age(table: pd.DataFrame) -> None:
     compare(table, median_or_missing(groups["unit_price"]), "median_price")
     totals = table.groupby(["city", "home_type"])["type_share"].sum()
     require(((totals - 100).abs() <= 7 * ROUNDING).all(), "type_share 各型態加總應為 100")
+
+
+def complete_sales() -> pd.DataFrame:
+    """申報較完整的最近四季，不含最後一季，也不含沒有完工日期的交易。"""
+    sales = read_sales()
+    quarters = recent_quarters(sales, 5)[:4]
+    return sales[sales["sale_quarter"].isin(quarters) & sales["age_years"].notna()]
+
+
+def check_age_relative(table: pd.DataFrame) -> None:
+    sales = complete_sales()
+    typical = sales.groupby(["city", "district", "home_type"])["unit_price"].transform("median")
+    edges = [0, 5, 10, 20, 30, 40, 50, float("inf")]
+    group_order = pd.cut(sales["age_years"], edges, right=False, labels=range(1, 8)).astype(int)
+    groups = sales.assign(group_order=group_order, ratio=sales["unit_price"] / typical).groupby(
+        ["city", "home_type", "group_order"]
+    )
+    compare(table, groups.size(), "sale_count")
+    compare(table, median_or_missing(groups["unit_price"]), "median_price")
+    compare(table, median_or_missing(groups["ratio"]), "median_ratio", tolerance=0.00051)
+
+
+def check_age_district(table: pd.DataFrame) -> None:
+    require(len(table) == DISTRICT_COUNT, f"應有 {DISTRICT_COUNT} 列，實際 {len(table)} 列")
+    sales = complete_sales()
+    apartments = sales[(sales["home_type"] == "公寓") & (sales["age_years"] >= 40)]
+    prices = {}
+    for name, rows in [
+        ("younger", apartments[apartments["age_years"] < 50]),
+        ("older", apartments[apartments["age_years"] >= 50]),
+    ]:
+        groups = rows.groupby(["city", "district"])["unit_price"]
+        prices[name] = median_or_missing(groups)
+        compare(table, groups.size(), f"{name}_count")
+        compare(table, prices[name], f"{name}_price")
+    compare(table, (prices["older"] / prices["younger"] - 1) * 100, "gap_percent")
 
 
 def check_addition(table: pd.DataFrame) -> None:
@@ -201,6 +239,30 @@ QUERIES: query_runner.Queries = {
         ],
         check_age,
     ),
+    "age_relative": (
+        [
+            "city",
+            "home_type",
+            "group_order",
+            "group_name",
+            "sale_count",
+            "median_price",
+            "median_ratio",
+        ],
+        check_age_relative,
+    ),
+    "age_district": (
+        [
+            "city",
+            "district",
+            "younger_count",
+            "older_count",
+            "younger_price",
+            "older_price",
+            "gap_percent",
+        ],
+        check_age_district,
+    ),
     "addition": (
         [
             "city",
@@ -238,6 +300,7 @@ def write_meta() -> None:
         "first_quarter": quarters[0],
         "last_quarter": quarters[-1],
         "min_group_size": config.LVR_MIN_GROUP_SIZE,
+        "complete_quarters": [quarters[-5], quarters[-2]],
         "cities": [config.CITIES[key].name for key in config.LVR_CITIES],
         "sources": [config.LVR_SOURCE],
     }

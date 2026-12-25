@@ -1,0 +1,18 @@
+[
+ {
+  "period":"valid",
+  "sales":3735,
+  "median_ape":0.07,
+  "mean_ape":0.0928,
+  "within_10_percent":0.6565,
+  "median_error":0.0017
+ },
+ {
+  "period":"test",
+  "sales":5479,
+  "median_ape":0.0701,
+  "mean_ape":0.0932,
+  "within_10_percent":0.6488,
+  "median_error":0.0024
+ }
+]

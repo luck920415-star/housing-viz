@@ -16,9 +16,11 @@ def read_mrt_exits() -> pd.DataFrame:
     """捷運出入口，排除分析期間還沒通車的車站，座標轉成公尺。"""
     path = config.RAW_DIR / "mrt" / config.MRT_FILE
     raw = pd.read_csv(path, encoding="cp950")
+    station = raw["出入口名稱"].str.replace(r"(?:站)?出口.*$", "", regex=True).str.strip()
     exits = pd.DataFrame(
         {
-            "station": raw["出入口名稱"].str.replace(r"(?:站)?出口.*$", "", regex=True).str.strip(),
+            # 台北車站的 M1 到 M8 是出口編號，不是站名
+            "station": station.str.replace(r"^(台北車站)M\d+$", r"\1", regex=True),
             "lon": raw["經度"],
             "lat": raw["緯度"],
         }
@@ -40,6 +42,25 @@ def nearest_exit(table: pd.DataFrame, exits: pd.DataFrame) -> pd.DataFrame:
     result.loc[located, "mrt_distance"] = distance
     result.loc[located, "mrt_station"] = exits["station"].to_numpy()[index]
     return result
+
+
+def cell_center(coordinate: pd.Series) -> pd.Series:
+    """TWD97 座標（公尺）所在方格的中心。"""
+    size = config.GUESS_CELL_METERS
+    return coordinate // size * size + size / 2
+
+
+def blur_location(table: pd.DataFrame) -> pd.DataFrame:
+    """把位置換成玩家看得到的樣子：方格中心，以及取整的捷運距離。"""
+    points = gpd.GeoSeries.from_xy(
+        cell_center(table["x"]), cell_center(table["y"]), crs=config.SOURCE_CRS, index=table.index
+    ).to_crs(config.WEB_CRS)
+    step = config.GUESS_DISTANCE_STEP
+    return table.assign(
+        lon=points.x.round(5),
+        lat=points.y.round(5),
+        mrt_distance=(table["mrt_distance"] / step).round() * step,
+    )
 
 
 def fill_known_values(table: pd.DataFrame) -> pd.DataFrame:

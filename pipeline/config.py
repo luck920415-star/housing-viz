@@ -46,6 +46,13 @@ HOMES_PER_WINDOW = 100
 LOW_USE_KWH = 60
 
 # 網站頁尾的資料出處
+BOUNDARY_SOURCE = {
+    "name": "鄉鎮市區界線(TWD97經緯度)",
+    "agency": "內政部國土測繪中心",
+    "period": "114 年 3 月 18 日版",
+    "license": "政府資料開放授權條款第 1 版",
+    "url": "https://data.gov.tw/dataset/7441",
+}
 VACANCY_SOURCES = [
     {
         "name": "低度使用(用電)住宅、待售新成屋",
@@ -61,13 +68,7 @@ VACANCY_SOURCES = [
         "license": "網站標示著作權屬內政部，未標示開放授權條款",
         "url": "https://pip.moi.gov.tw/",
     },
-    {
-        "name": "鄉鎮市區界線(TWD97經緯度)",
-        "agency": "內政部國土測繪中心",
-        "period": "114 年 3 月 18 日版",
-        "license": "政府資料開放授權條款第 1 版",
-        "url": "https://data.gov.tw/dataset/7441",
-    },
+    BOUNDARY_SOURCE,
 ]
 
 # ---- 實價登錄 ----
@@ -192,6 +193,18 @@ TREE_CANDIDATES = [
     for size in (20, 50)
 ]
 TREE_MAX_ROUNDS = 3000
+
+# ---- 房價猜猜看（Luke 於 2026-12-25 決定）----
+# 玩家只看得到方格中心與取整的捷運距離，猜題的對手也用同樣的位置訓練
+GUESS_CELL_METERS = 200
+GUESS_DISTANCE_STEP = 50
+GUESS_PER_DISTRICT = 25
+GUESS_MIN_PER_TYPE = 3
+# 方格內門牌太少，或同一方格內同一路段的門牌太少的不出題，避免容易對到某一戶
+GUESS_MIN_DOORS_IN_CELL = 20
+GUESS_MIN_DOORS_ON_ROAD = 5
+GUESS_ROUND_SIZE = 5
+GUESS_SEED = 2026
 
 # 臺北市門牌位置資料用的行政區代碼
 TAIPEI_DISTRICT_CODES = {

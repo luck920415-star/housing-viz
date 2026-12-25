@@ -1,0 +1,101 @@
+{
+ "question_count": 300,
+ "per_district": 25,
+ "round_size": 5,
+ "cell_meters": 200,
+ "distance_step": 50,
+ "periods": {
+  "train": [
+   "109Q1",
+   "113Q4"
+  ],
+  "valid": [
+   "114Q1",
+   "114Q2"
+  ],
+  "test": [
+   "114Q3",
+   "115Q1"
+  ]
+ },
+ "hint_quarters": [
+  "113Q1",
+  "113Q4"
+ ],
+ "level_quarters": [
+  "113Q3",
+  "113Q4"
+ ],
+ "opponent_test": {
+  "period": "test",
+  "sales": 5479,
+  "median_ape": 0.0701,
+  "mean_ape": 0.0932,
+  "within_10_percent": 0.6488,
+  "median_error": 0.0024
+ },
+ "factor_labels": {
+  "location": "行政區與位置",
+  "mrt": "捷運距離",
+  "home_type": "建物型態與電梯",
+  "age": "屋齡",
+  "floor": "樓層與總樓層",
+  "area": "坪數",
+  "layout": "格局",
+  "management": "管理組織",
+  "parking": "車位",
+  "addition": "增建"
+ },
+ "sample_steps": [
+  {
+   "step": "測試期",
+   "after": 5479
+  },
+  {
+   "step": "單價不是離群值",
+   "after": 5474
+  },
+  {
+   "step": "門牌比對到號",
+   "after": 5472
+  },
+  {
+   "step": "方格內至少 20 個門牌",
+   "after": 5348
+  },
+  {
+   "step": "方格內同路段至少 5 個門牌",
+   "after": 5302
+  }
+ ],
+ "sources": [
+  {
+   "name": "不動產買賣實價登錄批次資料",
+   "agency": "內政部地政司",
+   "period": "季檔 109 年第 1 季到 115 年第 3 季，交易日期 109 年第 1 季到 115 年第 2 季",
+   "license": "政府資料開放授權條款第 1 版",
+   "url": "https://data.gov.tw/dataset/77051"
+  },
+  {
+   "name": "臺北市門牌位置數值資料",
+   "agency": "臺北市政府民政局",
+   "period": "115 年 12 月 2 日版",
+   "license": "政府資料開放授權條款第 1 版",
+   "url": "https://data.gov.tw/dataset/155472"
+  },
+  {
+   "name": "臺北捷運車站出入口座標",
+   "agency": "臺北大眾捷運股份有限公司",
+   "period": "115 年 8 月 4 日版",
+   "license": "政府資料開放授權條款第 1 版",
+   "url": "https://data.gov.tw/dataset/128428"
+  },
+  {
+   "name": "鄉鎮市區界線(TWD97經緯度)",
+   "agency": "內政部國土測繪中心",
+   "period": "114 年 3 月 18 日版",
+   "license": "政府資料開放授權條款第 1 版",
+   "url": "https://data.gov.tw/dataset/7441"
+  }
+ ]
+}

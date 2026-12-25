@@ -133,6 +133,25 @@
 
 一列代表最近四季一種型態的一個屋齡組，共 19 列，沒有成交的組合不列。`type_share` 是該屋齡組占同型態的百分比。沒有完工日期的交易不計入。
 
+### lvr/age_relative.json
+
+短分析「老房子每坪一定比較便宜嗎？」使用。一列代表一種型態的一個屋齡組，共 20 列。期間是最近四個已經申報齊的季別，和 `age.json` 用的最近四季不同。
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `group_order`、`group_name` | 整數、文字 | 屋齡組的順序與名稱 |
+| `median_ratio` | 數字 | 每一筆單價除以同區同型態同期間的中位數，再取中位數。1 代表和同區同型態一樣 |
+
+### lvr/age_district.json
+
+一列代表一個行政區的公寓，共 12 列。`younger` 是屋齡 40 到 50 年，`older` 是 50 年以上。
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `younger_count`、`older_count` | 整數 | 兩組的筆數 |
+| `younger_price`、`older_price` | 數字 | 兩組的單價中位數，不到 10 筆是空值 |
+| `gap_percent` | 數字 | 50 年以上比 40 到 50 年高多少，單位是 %。任一組不到 10 筆是空值 |
+
 ### lvr/addition.json
 
 一列代表一種型態的一種增建，共 12 列，只計算 109 年第 3 季以後的交易。
@@ -168,6 +187,7 @@
 | `sale_count` | 清理後的總筆數 |
 | `first_quarter`、`last_quarter` | 最早與最晚的季別 |
 | `min_group_size` | 公布中位數需要的最少筆數 |
+| `complete_quarters` | 短分析使用的期間，最近四個已經申報齊的季別的第一季與最後一季 |
 | `cities` | 涵蓋的縣市 |
 | `sources` | 資料名稱、提供機關、資料期間、授權與網址 |
 
@@ -195,13 +215,55 @@
 | `model/alternatives.json` | 測試期的對照，只供說明，沒有用來挑選模型 |
 | `model/hedonic_terms.json` | 迴歸的項目、係數與標準誤，應變數是 log(單價) |
 | `model/price_index.json` | 控制房屋條件後的房價指數，109Q1 為 100 |
+| `model/opponent.json` | 猜題對手在驗證期與測試期的表現，位置只有方格中心與取整的捷運距離 |
 | `model/shap_importance.json` | 各項目平均讓 LightGBM 的預測改變多少，0.1966 代表 19.66%，不分增減 |
 | `model/sample_steps.json` | 建模樣本每道篩選的筆數 |
 | `model/meta.json` | 期間、筆數、離群值筆數、補值筆數、誤差差距的 95% 區間（`error_gap_interval`）與資料來源 |
 
+## 房價猜猜看的 JSON
+
+由 `uv run python -m pipeline.guess.export` 產生，要先跑過 `pipeline.model.train`。沒有門牌、精確座標與實價登錄編號。抽題的條件見 [清理紀錄](cleaning_log.md)。
+
+### guess/questions.json
+
+一列代表一題，共 300 題。
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `id` | 整數 | 題號，順序已經打亂 |
+| `district`、`road` | 文字 | 行政區、路段 |
+| `lon`、`lat` | 數字 | 200 公尺方格中心的經緯度，不是房子的位置 |
+| `mrt_station`、`mrt_distance` | 文字、整數 | 最近的捷運站、直線距離（公尺，取整到 50） |
+| `home_type`、`has_elevator` | 文字、是非 | 型態、有無電梯 |
+| `age` | 整數 | 交易時的屋齡（年），四捨五入 |
+| `floor`、`total_floors` | 整數 | 樓層、總樓層，沒有填是空值 |
+| `area` | 整數 | 不含車位的坪數，四捨五入 |
+| `rooms`、`living_rooms`、`bathrooms` | 整數 | 房、廳、衛。都是 0 時，資料沒有說明是開放格局還是沒有填 |
+| `has_management`、`has_parking` | 是非 | 有無管理組織、是否含車位 |
+| `additions` | 文字清單 | 備註寫到的增建種類 |
+| `sale_month` | 文字 | 交易的民國年月 |
+| `price` | 數字 | 實際單價（萬元／坪），不含車位 |
+| `model_price` | 數字 | 猜題對手的預測 |
+| `hint_price` | 數字 | 提示，同區同型態在訓練期最後四季的單價中位數 |
+| `base_price` | 數字 | 模型拆解的起點，等於模型在訓練資料的平均預測，換算成訓練期最後兩季的價格水準 |
+| `factors` | 物件 | 各項目讓預測乘上的倍數。`base_price` 乘上全部倍數等於 `model_price`，四捨五入的差距在 0.5% 以內 |
+
+### guess/meta.json
+
+| 欄位 | 說明 |
+|---|---|
+| `question_count`、`per_district`、`round_size` | 題數、每區題數、一輪幾題 |
+| `cell_meters`、`distance_step` | 方格邊長、捷運距離的取整單位（公尺） |
+| `periods` | 訓練、驗證與測試期 |
+| `hint_quarters`、`level_quarters` | 提示使用的期間、價格水準使用的期間 |
+| `opponent_test` | 猜題對手在測試期的表現 |
+| `factor_labels` | 拆解項目的中文名稱 |
+| `sample_steps` | 出題條件每一步剩下的筆數 |
+| `sources` | 資料名稱、提供機關、資料期間、授權與網址 |
+
 ## 只留在本機的逐筆資料
 
-`data/interim/lvr/location.parquet` 是每筆交易比對到的座標，`match_level` 是比對層級，`x`、`y` 是 TWD97 TM2，`lon`、`lat` 是經緯度。`data/interim/model/test_prediction.parquet` 是測試期每筆交易的特徵與三個模型的預測單價，`data/interim/model/test_shap.parquet` 是各項目的 SHAP 值（log），各欄相加等於 log(預測單價)。這三個檔案都不進 git。
+`data/interim/lvr/location.parquet` 是每筆交易比對到的座標，`match_level` 是比對層級，`x`、`y` 是 TWD97 TM2，`lon`、`lat` 是經緯度。`data/interim/model/test_prediction.parquet` 是測試期每筆交易的特徵與三個模型的預測單價，`data/interim/model/test_shap.parquet` 是各項目的 SHAP 值（log），各欄相加等於 log(預測單價)。`test_shap_opponent.parquet` 是猜題對手的 SHAP 值。`test_prediction.parquet` 的 `opponent` 是猜題對手的預測，`shown_lon`、`shown_lat`、`shown_mrt_distance` 是模糊化後的位置與捷運距離。這些檔案都不進 git。
 
 `data/interim/lvr/sale.parquet` 一列代表一筆清理後的交易，有完整門牌，不進 git，也不給前端使用。
 

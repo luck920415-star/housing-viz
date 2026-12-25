@@ -136,6 +136,25 @@ def main() -> None:
         building_seen=test["building"].isin(train["building"]),
     )
 
+    # 猜題的對手沿用選好的設定，但訓練與預測都只用模糊後的位置
+    params = {name: tree.params[name] for name in config.TREE_CANDIDATES[0]}
+    blurred = {
+        name: dataset.blur_location(rows)
+        for name, rows in [("train", train), ("valid", valid), ("test", test)]
+    }
+    opponent = TreeModel(hedonic, params).fit(blurred["train"], blurred["valid"])
+    opponent_scores = pd.DataFrame(
+        [
+            {
+                "period": name,
+                **summarize(blurred[name]["unit_price"], opponent.predict(blurred[name])),
+            }
+            for name in ("valid", "test")
+        ]
+    )
+    shown = blurred["test"][["lon", "lat", "mrt_distance"]].add_prefix("shown_")
+    result = result.join(shown).assign(opponent=opponent.predict(blurred["test"]))
+
     contribution = explain(tree, test)
     terms, index = describe_hedonic(hedonic)
     overall = pd.concat(
@@ -147,6 +166,7 @@ def main() -> None:
     write_table("metrics_by_district", score_models(result, "district"))
     write_table("metrics_by_home_type", score_models(result, "home_type"))
     write_table("metrics_by_building_seen", score_models(result, "building_seen"))
+    write_table("opponent", opponent_scores)
     write_table("tuning", tuning)
     write_table("level_tuning", compare_levels(train, valid))
     write_table("alternatives", compare_alternatives(train, valid, test, tree))
@@ -180,10 +200,14 @@ def main() -> None:
     contribution.assign(sale_id=test["sale_id"]).to_parquet(
         INTERIM_DIR / "test_shap.parquet", index=False
     )
+    explain(opponent, blurred["test"]).assign(sale_id=test["sale_id"]).to_parquet(
+        INTERIM_DIR / "test_shap_opponent.parquet", index=False
+    )
     tree.booster.save_model(INTERIM_DIR / "tree.txt")
 
     print(log_steps.to_string(index=False))
     print(overall.to_string(index=False))
+    print(opponent_scores.assign(model="opponent").to_string(index=False))
 
 
 if __name__ == "__main__":

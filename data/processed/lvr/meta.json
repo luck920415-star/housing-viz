@@ -3,6 +3,10 @@
  "first_quarter": "109Q1",
  "last_quarter": "115Q2",
  "min_group_size": 10,
+ "complete_quarters": [
+  "114Q2",
+  "115Q1"
+ ],
  "cities": [
   "臺北市"
  ],

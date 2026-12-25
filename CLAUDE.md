@@ -29,6 +29,7 @@
   - `pipeline/sql/` 裡的彙整查詢
   - `notebooks/` 的探索分析
   - 清理決策的理由與兩篇短分析的初稿
+- 第五階段的分工是「SQL 你寫，分析我寫」（Luke 於 2026-12-25 決定）。SQL、數字與圖由 Claude Code 做，短分析的文字由 Luke 寫在 `web/src/guess/analysisText.ts`，數字與提示在 `docs/analysis_age.md`。Claude Code 不代寫，除非 Luke 說直接寫。
 - Luke 於 2026-12-24 要求第二階段全部由 Claude Code 完成，所以空屋之城的 SQL 與短分析初稿是 Claude Code 寫的，Luke 要看過並修改短分析。第三階段的 SQL 也是 Luke 選擇由 Claude Code 寫、逐段說明（2026-12-25），說明在 `pipeline/sql/README.md`。之後的階段先問，不要直接沿用。
 - 每個任務結束時說明怎麼驗收：要跑的指令、要打開的頁面、要看的數字。
 - Luke 在家用 Mac、在工作地點用 Windows。路徑一律用 `pathlib`，流程步驟寫成 Python 指令，不要寫只能在某個作業系統跑的 shell script。
@@ -83,7 +84,7 @@
 
 **前端（`web/`）**
 - Vite + React + TypeScript
-- MapLibre GL JS 畫地圖；底圖用免費、免金鑰的圖磚（例如 OpenFreeMap 或國土測繪中心通用版電子地圖），**選定前先確認使用條款**。空屋之城只畫行政區界線，不用底圖
+- MapLibre GL JS 畫地圖。房價猜猜看的底圖用 OpenFreeMap（Luke 於 2026-12-25 決定），免費免金鑰，一定要標示 OpenMapTiles 與 OpenStreetMap，沒有服務保證，所以底圖讀不到時要能照常玩。顏色在 `web/src/guess/basemap.ts` 改成夜藍色。空屋之城只畫行政區界線，不用底圖
 - 空屋之城的城市畫面用 Canvas 2D（窗戶數量多時 SVG 會卡）
 - 圖表用 D3 的 scale 與 shape 工具，不另外引入大型圖表套件
 - UI 文字為繁體中文，手機也要能操作
@@ -110,6 +111,7 @@ housing-viz/
 │   ├── vacancy/              # 低度使用住宅
 │   ├── lvr/                  # 實價登錄：讀取、清理、地理編碼
 │   ├── model/                # 房價模型
+│   ├── guess/                # 房價猜猜看的題庫
 │   ├── sql/                  # DuckDB 查詢
 │   └── config.py             # 縣市、年份、排除條件等設定
 ├── notebooks/                # 探索分析
@@ -117,7 +119,8 @@ housing-viz/
 ├── docs/
 │   ├── data_dictionary.md    # 每個輸出檔的欄位說明
 │   ├── cleaning_log.md       # 每道篩選剩下多少筆
-│   └── model_card.md         # 模型說明、表現、限制
+│   ├── model_card.md         # 模型說明、表現、限制
+│   └── analysis_age.md       # 短分析的數字與寫作筆記
 ├── web/
 │   ├── public/data/          # 建置時自動從 data/processed 複製，不進 git
 │   └── src/
@@ -173,12 +176,16 @@ housing-viz/
 
 ### 房價猜猜看
 
-- **題目只能從測試期抽**，否則模型等於偷看答案。先固定約 300 題，依行政區與型態分層抽樣，避免題目集中在少數區。
+- **題目只能從測試期抽**，否則模型等於偷看答案。固定 300 題，每區 25 題，區內依型態的成交比例分配，每種型態至少 3 題（Luke 於 2026-12-25 決定）。
+- 不抽單價離群的交易，也不抽 200 公尺方格內門牌少於 20 個、或方格內同路段門牌少於 5 個的交易，避免對到某一棟。設定在 `pipeline/config.py` 的 `GUESS_` 開頭變數。
+- 對手是另外訓練的 LightGBM，位置只用方格中心與取整到 50 公尺的捷運距離（Luke 於 2026-12-25 決定）。
+- 一輪 5 題，同一輪不重複行政區，沒玩過的題目優先。每題誤差較小的人贏，一輪結束顯示勝數與平均誤差。
 - 題目資訊：行政區、路段、大約位置、到最近捷運站的距離、建物型態、屋齡、樓層／總樓層、坪數、格局、電梯、有無管理組織、有無車位、增建種類、交易年月。**模型用到的資訊玩家也要看得到**（精確座標除外，要註明），比輸贏才公平。
 - 使用者猜每坪單價（萬元），揭曉實際價、使用者誤差、模型誤差。
 - 揭曉後顯示這題的 SHAP 拆解，文字寫清楚這是「模型怎麼猜」，不是房價的成因。模型預測的是 log(單價)，SHAP 要換算成「乘上幾倍／增減幾 %」，不能直接寫成加減幾萬元。
 - 預測與 SHAP 值都事先算好放進 JSON，前端不跑模型。
 - 個人最佳成績存在 localStorage（包 try/catch），不做排行榜。
+- 短分析的題目是「老房子每坪一定比較便宜嗎？」（Luke 於 2026-12-25 決定）。文字還沒寫時，正式網站不顯示這一節。
 
 ### 模型
 
@@ -203,7 +210,7 @@ housing-viz/
 - [x] **第一階段：資料可行性檢查**。兩份資料各下載一期，確認：低度使用住宅的檔案格式與切分層級、實價登錄門牌是否完整、門牌座標系統、門牌比對率。結果寫進 `docs/data_check.md`，**和計畫不符就先改計畫**。
 - [x] **第二階段：空屋之城**。資料整理與對帳、城市夜景、比較互動、面量圖、資料說明、短分析，上線。
 - [x] **第三階段：實價登錄清理**。讀取、清理、存成 Parquet、SQL 彙整、清理紀錄。
-- [ ] **第四階段：地理編碼與模型**。門牌比對、捷運距離、三個模型、SHAP、模型說明。
+- [x] **第四階段：地理編碼與模型**。門牌比對、捷運距離、三個模型、SHAP、模型說明。
 - [ ] **第五階段：房價猜猜看**。出題、作答、揭曉、SHAP 圖、計分、短分析。
 - [ ] **第六階段：自動化與作品集包裝**。GitHub Actions 按季重建資料（先測試 GitHub 的主機連不連得到內政部網站，連不到就維持本機更新）；README 補成完整說明；Tableau Public 儀表板由 Luke 用 `data/processed/` 的資料做。
 
@@ -228,6 +235,7 @@ uv run python -m pipeline.lvr.export         # 實價登錄：執行 pipeline/sq
 uv run python -m pipeline.lvr.geocode        # 實價登錄：門牌比對座標
 uv run python -m pipeline.lvr.geocode_check  # 實價登錄：抽 30 筆畫在地圖上檢查，要連網路
 uv run python -m pipeline.model.train        # 房價模型：訓練、評估、SHAP，約 2 分鐘
+uv run python -m pipeline.guess.export       # 房價猜猜看：抽題、檢查、輸出題庫
 
 cd web
 npm install                  # 安裝前端套件

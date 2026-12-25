@@ -108,6 +108,23 @@ uv run python -m pipeline.lvr.export
 3. `group_names` 是用 `VALUES` 寫的小對照表，把組別編號接回名稱，排序也用編號，不會被中文字的順序影響。
 4. `SUM(COUNT(*)) OVER (...)` 是先分組計數，再用視窗函數把同型態的筆數加起來當分母。
 
+### lvr_age_relative.sql
+
+短分析「老房子每坪一定比較便宜嗎？」的第一張圖。
+
+1. `complete_quarters` 用 `LIMIT 4 OFFSET 1` 跳過最後一季，因為那一季還沒申報齊。
+2. `MEDIAN(unit_price) OVER (PARTITION BY city, district, home_type)` 把同區同型態的中位數放到每一筆交易旁邊，逐筆相除得到 `ratio`。視窗函數不會像 `GROUP BY` 那樣把列合併，所以一個子查詢就能完成。
+3. 最後同時輸出單價中位數與 `ratio` 的中位數。如果老公寓剛好集中在比較貴的區，前者會偏高，後者不受影響。兩個數字一起看，才知道差距有多少來自行政區。
+4. 只控制了行政區與型態，樓層、坪數、土地持分與屋況都沒有控制。
+
+### lvr_age_district.sql
+
+短分析的第二張圖，在每一區裡面比較兩個屋齡組的公寓。
+
+1. `is_older` 是布林值，`FILTER (WHERE is_older)` 與 `FILTER (WHERE NOT is_older)` 在同一列算出兩組。
+2. 只選公寓，因為屋齡 50 年以上的交易約九成是公寓。
+3. 少於 10 筆的組別不輸出單價，差距也留空值。
+
 ### lvr_addition.sql
 
 1. `classified` 只取 109 年第 3 季以後，因為之前的備註沒有寫增建種類。
