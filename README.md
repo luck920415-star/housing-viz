@@ -4,7 +4,7 @@
 
 網站：https://luck920415-star.github.io/housing-viz/
 
-空屋之城已經完成。房價猜猜看還在製作中，目前完成實價登錄的清理與彙整。
+空屋之城已經完成。房價猜猜看還在製作中，目前完成實價登錄的清理、地理編碼與房價模型。
 
 ## 模組
 
@@ -46,6 +46,13 @@ uv run python -m pipeline.vacancy.export
 ```
 uv run python -m pipeline.lvr.build
 uv run python -m pipeline.lvr.export
+```
+
+比對門牌座標並訓練房價模型，門牌位置資料放在 `data/raw/address/`，捷運出入口放在 `data/raw/mrt/`：
+
+```
+uv run python -m pipeline.lvr.geocode
+uv run python -m pipeline.model.train
 ```
 
 網站：

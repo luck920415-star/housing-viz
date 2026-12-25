@@ -1,0 +1,152 @@
+[
+ {
+  "term":"C(district, Treatment('大安區'))[T.中山區]",
+  "coefficient":-0.259859,
+  "standard_error":0.008616
+ },
+ {
+  "term":"C(district, Treatment('大安區'))[T.中正區]",
+  "coefficient":-0.173097,
+  "standard_error":0.013467
+ },
+ {
+  "term":"C(district, Treatment('大安區'))[T.信義區]",
+  "coefficient":-0.157721,
+  "standard_error":0.008308
+ },
+ {
+  "term":"C(district, Treatment('大安區'))[T.內湖區]",
+  "coefficient":-0.36902,
+  "standard_error":0.007897
+ },
+ {
+  "term":"C(district, Treatment('大安區'))[T.北投區]",
+  "coefficient":-0.58975,
+  "standard_error":0.011642
+ },
+ {
+  "term":"C(district, Treatment('大安區'))[T.南港區]",
+  "coefficient":-0.334346,
+  "standard_error":0.009073
+ },
+ {
+  "term":"C(district, Treatment('大安區'))[T.士林區]",
+  "coefficient":-0.318824,
+  "standard_error":0.009254
+ },
+ {
+  "term":"C(district, Treatment('大安區'))[T.大同區]",
+  "coefficient":-0.419841,
+  "standard_error":0.011683
+ },
+ {
+  "term":"C(district, Treatment('大安區'))[T.文山區]",
+  "coefficient":-0.513293,
+  "standard_error":0.009305
+ },
+ {
+  "term":"C(district, Treatment('大安區'))[T.松山區]",
+  "coefficient":-0.108694,
+  "standard_error":0.012698
+ },
+ {
+  "term":"C(district, Treatment('大安區'))[T.萬華區]",
+  "coefficient":-0.527397,
+  "standard_error":0.010625
+ },
+ {
+  "term":"C(home_type, Treatment('公寓'))[T.住宅大樓]",
+  "coefficient":0.075012,
+  "standard_error":0.015433
+ },
+ {
+  "term":"C(home_type, Treatment('公寓'))[T.華廈]",
+  "coefficient":0.107443,
+  "standard_error":0.00688
+ },
+ {
+  "term":"age_years",
+  "coefficient":-0.018421,
+  "standard_error":0.000579
+ },
+ {
+  "term":"I(age_years ** 2)",
+  "coefficient":0.000242,
+  "standard_error":0.00001
+ },
+ {
+  "term":"log_area",
+  "coefficient":0.028679,
+  "standard_error":0.007067
+ },
+ {
+  "term":"floor",
+  "coefficient":0.003604,
+  "standard_error":0.000492
+ },
+ {
+  "term":"total_floors",
+  "coefficient":0.007932,
+  "standard_error":0.001476
+ },
+ {
+  "term":"log_mrt",
+  "coefficient":-0.079378,
+  "standard_error":0.003603
+ },
+ {
+  "term":"rooms",
+  "coefficient":-0.024899,
+  "standard_error":0.002216
+ },
+ {
+  "term":"living_rooms",
+  "coefficient":-0.0004,
+  "standard_error":0.003011
+ },
+ {
+  "term":"bathrooms",
+  "coefficient":0.008476,
+  "standard_error":0.002508
+ },
+ {
+  "term":"is_ground_floor",
+  "coefficient":0.234867,
+  "standard_error":0.005311
+ },
+ {
+  "term":"has_management",
+  "coefficient":-0.01506,
+  "standard_error":0.007043
+ },
+ {
+  "term":"has_parking",
+  "coefficient":0.059289,
+  "standard_error":0.00506
+ },
+ {
+  "term":"has_balcony_addition",
+  "coefficient":0.022802,
+  "standard_error":0.002692
+ },
+ {
+  "term":"has_mezzanine",
+  "coefficient":0.073167,
+  "standard_error":0.008463
+ },
+ {
+  "term":"has_rooftop_addition",
+  "coefficient":0.026151,
+  "standard_error":0.004018
+ },
+ {
+  "term":"has_other_addition",
+  "coefficient":0.028056,
+  "standard_error":0.002423
+ },
+ {
+  "term":"has_unspecified_addition",
+  "coefficient":0.048297,
+  "standard_error":0.007366
+ }
+]

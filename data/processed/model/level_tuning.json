@@ -1,0 +1,29 @@
+[
+ {
+  "quarters":1,
+  "sales":3735,
+  "median_ape":0.1177,
+  "mean_ape":0.1482,
+  "within_10_percent":0.4359,
+  "median_error":-0.0133,
+  "is_chosen":false
+ },
+ {
+  "quarters":2,
+  "sales":3735,
+  "median_ape":0.1162,
+  "mean_ape":0.1492,
+  "within_10_percent":0.4353,
+  "median_error":-0.0029,
+  "is_chosen":true
+ },
+ {
+  "quarters":4,
+  "sales":3735,
+  "median_ape":0.119,
+  "mean_ape":0.1478,
+  "within_10_percent":0.4345,
+  "median_error":-0.0188,
+  "is_chosen":false
+ }
+]

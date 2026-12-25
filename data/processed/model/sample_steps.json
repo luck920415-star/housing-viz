@@ -1,0 +1,32 @@
+[
+ {
+  "step":"原始資料",
+  "before":null,
+  "removed":null,
+  "after":64261
+ },
+ {
+  "step":"在訓練、驗證或測試期",
+  "before":64261,
+  "removed":2028,
+  "after":62233
+ },
+ {
+  "step":"有完工日期",
+  "before":62233,
+  "removed":2486,
+  "after":59747
+ },
+ {
+  "step":"不小於 5 坪",
+  "before":59747,
+  "removed":60,
+  "after":59687
+ },
+ {
+  "step":"找得到座標",
+  "before":59687,
+  "removed":12,
+  "after":59675
+ }
+]

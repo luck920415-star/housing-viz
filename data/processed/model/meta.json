@@ -1,0 +1,73 @@
+{
+ "periods": {
+  "train": {
+   "first": "109Q1",
+   "last": "113Q4"
+  },
+  "valid": {
+   "first": "114Q1",
+   "last": "114Q2"
+  },
+  "test": {
+   "first": "114Q3",
+   "last": "115Q1"
+  }
+ },
+ "sales": {
+  "train": 50392,
+  "valid": 3735,
+  "test": 5479
+ },
+ "train_outliers": 69,
+ "test_outliers": 5,
+ "models": {
+  "rule": "同區同型態中位數",
+  "hedonic": "特徵價格迴歸",
+  "tree": "LightGBM"
+ },
+ "hedonic_r_squared": 0.714,
+ "tree_rounds": 1174,
+ "error_gap_interval": {
+  "rule": [
+   0.0755,
+   0.0859
+  ],
+  "hedonic": [
+   0.0418,
+   0.05
+  ]
+ },
+ "filled_elevators": 3405,
+ "missing_total_floors": 12,
+ "location_levels": {
+  "exact": 59591,
+  "road": 47,
+  "lane": 37
+ },
+ "excluded_stations": [
+  "廣慈/奉天宮"
+ ],
+ "sources": [
+  {
+   "name": "不動產買賣實價登錄批次資料",
+   "agency": "內政部地政司",
+   "period": "季檔 109 年第 1 季到 115 年第 3 季，交易日期 109 年第 1 季到 115 年第 2 季",
+   "license": "政府資料開放授權條款第 1 版",
+   "url": "https://data.gov.tw/dataset/77051"
+  },
+  {
+   "name": "臺北市門牌位置數值資料",
+   "agency": "臺北市政府民政局",
+   "period": "115 年 12 月 2 日版",
+   "license": "政府資料開放授權條款第 1 版",
+   "url": "https://data.gov.tw/dataset/155472"
+  },
+  {
+   "name": "臺北捷運車站出入口座標",
+   "agency": "臺北大眾捷運股份有限公司",
+   "period": "115 年 8 月 4 日版",
+   "license": "政府資料開放授權條款第 1 版",
+   "url": "https://data.gov.tw/dataset/128428"
+  }
+ ]
+}

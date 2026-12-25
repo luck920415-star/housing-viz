@@ -157,6 +157,10 @@
 
 `cleaning_steps.json` 是每道篩選的 `step`、`before`、`removed`、`after`。`cleaning_special.json` 是各類特殊交易的 `category` 與 `matched`。
 
+### lvr/geocode_levels.json
+
+清理後的交易比對到門牌位置資料的層級。`level` 是 `exact`（到號）、`lane`（到巷弄）、`road`（到路段）或 `failed`，`sales` 是筆數，`share` 是比例。
+
 ### lvr/meta.json
 
 | 欄位 | 說明 |
@@ -167,7 +171,37 @@
 | `cities` | 涵蓋的縣市 |
 | `sources` | 資料名稱、提供機關、資料期間、授權與網址 |
 
+## 房價模型的 JSON
+
+由 `uv run python -m pipeline.model.train` 產生。模型的作法與限制見 [模型說明](model_card.md)。
+
+`model` 欄位的 `rule` 是同區同型態中位數，`hedonic` 是特徵價格迴歸，`tree` 是 LightGBM。`metrics`、`tuning`、`alternatives` 等檔案共用這些指標：
+
+| 欄位 | 說明 |
+|---|---|
+| `sales` | 筆數 |
+| `median_ape` | 中位數絕對百分比誤差，0.0695 代表 6.95% |
+| `mean_ape` | 平均絕對百分比誤差 |
+| `within_10_percent` | 誤差在 10% 以內的比例 |
+| `median_error` | 有正負號的誤差中位數，正值代表預測偏高 |
+
+| 檔案 | 內容 |
+|---|---|
+| `model/metrics.json` | 三個模型在驗證期（`valid`）與測試期（`test`）的表現 |
+| `model/metrics_by_district.json`、`model/metrics_by_home_type.json` | 測試期分行政區、分型態的表現 |
+| `model/metrics_by_building_seen.json` | 測試期依同一門牌在訓練期有沒有成交過（`building_seen`）分開的表現 |
+| `model/tuning.json` | LightGBM 各組設定在驗證期的表現，`rounds` 是樹的數量，`is_chosen` 是選用的一組 |
+| `model/level_tuning.json` | 用訓練期最後 `quarters` 季的平均當價格水準，迴歸在驗證期的表現 |
+| `model/alternatives.json` | 測試期的對照，只供說明，沒有用來挑選模型 |
+| `model/hedonic_terms.json` | 迴歸的項目、係數與標準誤，應變數是 log(單價) |
+| `model/price_index.json` | 控制房屋條件後的房價指數，109Q1 為 100 |
+| `model/shap_importance.json` | 各項目平均讓 LightGBM 的預測改變多少，0.1966 代表 19.66%，不分增減 |
+| `model/sample_steps.json` | 建模樣本每道篩選的筆數 |
+| `model/meta.json` | 期間、筆數、離群值筆數、補值筆數、誤差差距的 95% 區間（`error_gap_interval`）與資料來源 |
+
 ## 只留在本機的逐筆資料
+
+`data/interim/lvr/location.parquet` 是每筆交易比對到的座標，`match_level` 是比對層級，`x`、`y` 是 TWD97 TM2，`lon`、`lat` 是經緯度。`data/interim/model/test_prediction.parquet` 是測試期每筆交易的特徵與三個模型的預測單價，`data/interim/model/test_shap.parquet` 是各項目的 SHAP 值（log），各欄相加等於 log(預測單價)。這三個檔案都不進 git。
 
 `data/interim/lvr/sale.parquet` 一列代表一筆清理後的交易，有完整門牌，不進 git，也不給前端使用。
 

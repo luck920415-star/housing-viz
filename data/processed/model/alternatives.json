@@ -1,0 +1,47 @@
+[
+ {
+  "case":"no_coordinates",
+  "label":"LightGBM，不用經緯度",
+  "sales":5479,
+  "median_ape":0.0843,
+  "mean_ape":0.1133,
+  "within_10_percent":0.5669,
+  "median_error":0.0005
+ },
+ {
+  "case":"no_location",
+  "label":"LightGBM，不用經緯度與捷運距離",
+  "sales":5479,
+  "median_ape":0.0991,
+  "mean_ape":0.1337,
+  "within_10_percent":0.5039,
+  "median_error":0.0008
+ },
+ {
+  "case":"refit_rule",
+  "label":"同區同型態中位數，訓練到 114Q2",
+  "sales":5479,
+  "median_ape":0.1478,
+  "mean_ape":0.1898,
+  "within_10_percent":0.3523,
+  "median_error":0.0036
+ },
+ {
+  "case":"refit_hedonic",
+  "label":"特徵價格迴歸，訓練到 114Q2",
+  "sales":5479,
+  "median_ape":0.1141,
+  "mean_ape":0.1463,
+  "within_10_percent":0.4428,
+  "median_error":-0.0098
+ },
+ {
+  "case":"refit_tree",
+  "label":"LightGBM，訓練到 114Q2",
+  "sales":5479,
+  "median_ape":0.0647,
+  "mean_ape":0.0872,
+  "within_10_percent":0.6777,
+  "median_error":-0.0045
+ }
+]
