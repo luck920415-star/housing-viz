@@ -41,14 +41,13 @@
 ## 資料怎麼變成網站
 
 ```mermaid
-flowchart LR
-  A[官方原始檔<br>data/raw] --> B[pandas<br>清理與對帳]
-  B --> C[Parquet<br>data/interim]
-  C --> D[DuckDB SQL<br>彙整]
-  C --> E[門牌比對<br>捷運距離]
-  E --> F[三個模型<br>SHAP]
-  F --> G[抽題與<br>位置模糊化]
-  D --> H[JSON<br>data/processed]
+flowchart TB
+  A[官方原始檔] --> B[pandas 清理與對帳]
+  B --> D[DuckDB SQL 彙整]
+  B --> E[門牌比對與捷運距離]
+  E --> F[三個模型與 SHAP]
+  F --> G[抽題與位置模糊化]
+  D --> H[data/processed 的 JSON]
   F --> H
   G --> H
   H --> I[React 靜態網站]

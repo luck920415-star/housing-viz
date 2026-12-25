@@ -48,8 +48,9 @@ def snapshot(folder: Path = config.PROCESSED_DIR) -> dict[str, str]:
 
 
 def failed_tests(output: str) -> list[str]:
-    """pytest 輸出裡沒通過的測試，附上第一行訊息。"""
-    return re.findall(r"^FAILED (.+)$", output, flags=re.MULTILINE)
+    """pytest 輸出裡沒通過的測試，附上訊息的開頭。整份文件的內容會被帶進訊息，所以要截短。"""
+    lines = re.findall(r"^FAILED (.+)$", output, flags=re.MULTILINE)
+    return [line if len(line) <= 160 else f"{line[:160]}…" for line in lines]
 
 
 def build(season: str, before: dict[str, str], after: dict[str, str], failed: list[str]) -> str:
@@ -66,7 +67,10 @@ def build(season: str, before: dict[str, str], after: dict[str, str], failed: li
     lines += [
         "",
         f"模型的期間沒有變，訓練 {train}、驗證 {valid}、測試 {test}。"
-        "筆數有變是因為新季檔裡有較晚申報的交易。題庫已經重新抽過。",
+        "測試期的筆數有變時，是因為新季檔裡有較晚申報的交易。題庫已經重新抽過。",
+        "",
+        "LightGBM 在不同電腦上訓練，結果會有小差異。同一份資料在 Mac 與 GitHub 的主機上，"
+        "中位數誤差相差不到 0.1 個百分點，這麼小的變化不要解讀成資料的影響。",
         "",
         "## 合併之前要做的事",
         "",

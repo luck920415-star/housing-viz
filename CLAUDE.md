@@ -102,6 +102,7 @@
 - 房價猜猜看自動重建，Luke 看過才合併。`.github/workflows/update.yml` 每月檢查一次，有新季檔就重建，結果推到 `data/<季別>` 分支並開 issue，不改 `main`、不部署。步驟見 `docs/update_guide.md`
 - 新增一季只改 `config.py` 的 `LVR_LATEST_SEASON`，季檔清單、交易日期與網站上的期間文字都由它推算
 - 模型的訓練、驗證與測試期固定，由 Luke 決定何時移動（`MODEL_PERIODS`）
+- LightGBM 在 Mac 與 GitHub 的主機上結果有小差異（中位數誤差差不到 0.1 個百分點），種子與執行緒數已固定，仍有差異。更新時以分支裡的檔案為準，不要在本機重訓後混用
 - 執行紀錄與附件是公開的，原始檔與 `data/interim/` 不可以上傳成附件，也不可以印出門牌或座標
 - 下載只用網站公開的下載網址，一次一個檔案，已有的不重抓
 
@@ -226,7 +227,7 @@ housing-viz/
 - [x] **第三階段：實價登錄清理**。讀取、清理、存成 Parquet、SQL 彙整、清理紀錄。
 - [x] **第四階段：地理編碼與模型**。門牌比對、捷運距離、三個模型、SHAP、模型說明。
 - [ ] **第五階段：房價猜猜看**。出題、作答、揭曉、SHAP 圖、計分、短分析。
-- [ ] **第六階段：自動化與作品集包裝**。GitHub Actions 按季重建資料（2026-12-25 測試，GitHub 的主機連得到實價登錄與臺北市資料大平臺）；README 補成完整說明；Tableau Public 儀表板由 Luke 用 `data/processed/` 的資料做。
+- [ ] **第六階段：自動化與作品集包裝**。GitHub Actions 按季重建資料（2026-12-25 已在 GitHub 試跑成功）；README 補成完整說明；Tableau Public 儀表板由 Luke 用 `data/processed/` 的資料做。
 
 第二階段完成就已經是一個完整的作品，後面做不完也不影響。
 

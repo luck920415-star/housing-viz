@@ -112,6 +112,7 @@ def test_report_lists_changes_and_failed_tests():
     assert f"| 清理後筆數 | {before['清理後筆數']} | 99,999 |" in text
     assert text.count("沒有變 |") == len(before) - 1
     assert "`tests/test_x.py::test_y - AssertionError: 不符`" in text
+    assert len(report.failed_tests(f"FAILED {'x' * 500}")[0]) == 161
     assert "測試全部通過" in report.build("115S4", before, before, [])
     for path, _ in report.TEXTS:
         assert (config.PROJECT_ROOT / path).exists(), path
