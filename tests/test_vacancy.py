@@ -5,7 +5,7 @@ import json
 import pandas as pd
 import pytest
 
-from pipeline import config
+from pipeline import config, query_runner
 from pipeline.vacancy import build, export, sources
 
 
@@ -75,17 +75,17 @@ def make_trend(shift):
 
 
 def test_trend_accepts_same_half_comparison():
-    export.validate("trend", make_trend(shift=2))
+    query_runner.validate(export.QUERIES, "trend", make_trend(shift=2))
 
 
 def test_trend_rejects_previous_period_comparison():
     with pytest.raises(ValueError, match="rate_change"):
-        export.validate("trend", make_trend(shift=1))
+        query_runner.validate(export.QUERIES, "trend", make_trend(shift=1))
 
 
 def test_validate_reports_missing_columns():
     with pytest.raises(ValueError, match="缺少欄位"):
-        export.validate("area", pd.DataFrame({"city": []}))
+        query_runner.validate(export.QUERIES, "area", pd.DataFrame({"city": []}))
 
 
 def test_boundary_output_has_every_district():

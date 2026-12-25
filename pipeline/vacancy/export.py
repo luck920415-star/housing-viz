@@ -6,12 +6,11 @@
 
 import json
 import sys
-from collections.abc import Callable
 
-import duckdb
 import pandas as pd
 
-from pipeline import config
+from pipeline import config, query_runner
+from pipeline.query_runner import require
 from pipeline.vacancy.build import AGE_ESTIMATE_TOLERANCE, TRUNCATED_RATE_PERIODS
 
 INPUT_DIR = config.INTERIM_DIR / "vacancy"
@@ -23,11 +22,6 @@ DISTRICT_COUNT = sum(config.CITIES[key].district_count for key in config.VACANCY
 REGION_COUNT = len(config.VACANCY_CITIES) + 1
 # 占比四捨五入到小數第一位時，每列最多差 0.05
 SHARE_ROUNDING = 0.05
-
-
-def require(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValueError(message)
 
 
 def check_share(table: pd.DataFrame, column: str) -> None:
@@ -85,7 +79,7 @@ def check_age(table: pd.DataFrame) -> None:
 
 
 # 查詢名稱：（必要欄位，檢查函式）。檔名是 pipeline/sql/vacancy_<名稱>.sql
-QUERIES: dict[str, tuple[list[str], Callable[[pd.DataFrame], None]]] = {
+QUERIES: query_runner.Queries = {
     "area": (["city", "group_order", "group_name", "low_use_rate"], check_area),
     "latest": (
         [
@@ -120,27 +114,6 @@ QUERIES: dict[str, tuple[list[str], Callable[[pd.DataFrame], None]]] = {
 }
 
 
-def validate(name: str, table: pd.DataFrame) -> None:
-    columns, check_function = QUERIES[name]
-    missing = [column for column in columns if column not in table.columns]
-    require(not missing, f"缺少欄位：{', '.join(missing)}")
-    check_function(table)
-
-
-def connect() -> duckdb.DuckDBPyConnection:
-    """把整理好的 Parquet 註冊成表，查詢裡可以直接用 district、city、age、area。"""
-    connection = duckdb.connect()
-    for table in TABLES:
-        path = (INPUT_DIR / f"{table}.parquet").as_posix()
-        connection.execute(f"CREATE VIEW {table} AS SELECT * FROM read_parquet('{path}')")
-    return connection
-
-
-def write_json(name: str, content: str) -> None:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUTPUT_DIR / f"{name}.json").write_text(content + "\n", encoding="utf-8")
-
-
 def write_meta() -> None:
     """網站文字會用到的設定值，讓前端不用自己寫死。"""
     meta = {
@@ -152,27 +125,13 @@ def write_meta() -> None:
         "recomputed_periods": TRUNCATED_RATE_PERIODS,
         "sources": config.VACANCY_SOURCES,
     }
-    write_json("meta", json.dumps(meta, ensure_ascii=False, indent=1))
+    query_runner.write_json(OUTPUT_DIR, "meta", json.dumps(meta, ensure_ascii=False, indent=1))
 
 
 def main() -> int:
     write_meta()
-    connection = connect()
-    failed = 0
-    for name, (columns, _) in QUERIES.items():
-        sql_path = config.SQL_DIR / f"vacancy_{name}.sql"
-        if not sql_path.exists():
-            print(f"○ {sql_path.name}：還沒寫")
-            continue
-        try:
-            table = connection.execute(sql_path.read_text(encoding="utf-8")).df()
-            validate(name, table)
-        except (duckdb.Error, ValueError) as error:
-            print(f"✗ {sql_path.name}：{error}")
-            failed += 1
-            continue
-        write_json(name, table[columns].to_json(orient="records", force_ascii=False, indent=1))
-        print(f"✓ {sql_path.name}：{len(table)} 列，已輸出 {name}.json")
+    connection = query_runner.connect(INPUT_DIR, TABLES)
+    failed = query_runner.run_queries("vacancy", QUERIES, connection, OUTPUT_DIR)
     return 1 if failed else 0
 
 
