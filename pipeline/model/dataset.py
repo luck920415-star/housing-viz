@@ -29,6 +29,12 @@ def read_mrt_exits() -> pd.DataFrame:
     if missing:
         raise ValueError(f"找不到要排除的車站：{'、'.join(missing)}")
     exits = exits[~exits["station"].isin(config.MRT_EXCLUDED_STATIONS)].reset_index(drop=True)
+    count = exits["station"].nunique()
+    if count != config.MRT_STATION_COUNT:
+        raise ValueError(
+            f"{config.MRT_FILE} 有 {count} 個車站，設定是 {config.MRT_STATION_COUNT} 個。"
+            "請先確認新車站的通車日，再改 config.py 的 MRT_EXCLUDED_STATIONS 或 MRT_STATION_COUNT"
+        )
     points = gpd.GeoSeries.from_xy(exits["lon"], exits["lat"], crs=config.WEB_CRS)
     metric = points.to_crs(config.SOURCE_CRS)
     return exits.assign(x=metric.x, y=metric.y)

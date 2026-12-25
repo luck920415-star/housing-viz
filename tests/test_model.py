@@ -71,7 +71,11 @@ def test_read_mrt_exits_drops_unopened_stations(tmp_path, monkeypatch):
     (folder / config.MRT_FILE).write_text("\n".join(lines), encoding="cp950")
     monkeypatch.setattr(config, "RAW_DIR", tmp_path)
     monkeypatch.setattr(config, "MRT_EXCLUDED_STATIONS", ["未通車"])
+    monkeypatch.setattr(config, "MRT_STATION_COUNT", 1)
     assert dataset.read_mrt_exits()["station"].tolist() == ["虛構"]
+    monkeypatch.setattr(config, "MRT_STATION_COUNT", 2)
+    with pytest.raises(ValueError, match="通車日"):
+        dataset.read_mrt_exits()
     monkeypatch.setattr(config, "MRT_EXCLUDED_STATIONS", ["不存在"])
     with pytest.raises(ValueError, match="不存在"):
         dataset.read_mrt_exits()

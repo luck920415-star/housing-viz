@@ -4,7 +4,9 @@
 實價登錄的排除條件由 Luke 在 2026-12-25 決定，理由與筆數見 docs/cleaning_log.md。
 """
 
+import re
 from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -74,12 +76,41 @@ VACANCY_SOURCES = [
 # ---- 實價登錄 ----
 LVR_CITIES = ["taipei"]
 
-# 要讀的季檔。季檔依登記時間分，不等於交易時間，所以另外用交易日期限定期間
-LVR_SEASONS = [f"{year}S{quarter}" for year in range(109, 116) for quarter in range(1, 5)]
-LVR_SEASONS.remove("115S4")
+
+def list_seasons(first: str, last: str) -> list[str]:
+    """兩份季檔之間的所有季別，包含頭尾。109S4 的下一季是 110S1。"""
+    (first_year, first_quarter), (last_year, last_quarter) = (
+        map(int, season.split("S")) for season in (first, last)
+    )
+    numbers = range(first_year * 4 + first_quarter - 1, last_year * 4 + last_quarter)
+    return [f"{number // 4}S{number % 4 + 1}" for number in numbers]
+
+
+def quarter_start(season: str) -> date:
+    """民國年季的第一天，115S3 是 2026-07-01。"""
+    year, quarter = map(int, season.split("S"))
+    return date(year + 1911, quarter * 3 - 2, 1)
+
+
+def season_name(season: str) -> str:
+    year, quarter = season.split("S")
+    return f"{year} 年第 {quarter} 季"
+
+
+def file_version(name: str) -> str:
+    """檔名結尾的日期寫成「115 年 12 月 2 日版」，西元與民國年都可以。"""
+    year, month, day = map(int, re.search(r"_(\d{3,4})(\d{2})(\d{2})\.", name).groups())
+    return f"{year - 1911 if year > 1911 else year} 年 {month} 月 {day} 日版"
+
+
+# 要讀的季檔。季檔依登記時間分，不等於交易時間，所以另外用交易日期限定期間。
+# 有新季檔時只改最後一季，pipeline.update.rebuild 會自動改這一行
+LVR_FIRST_SEASON = "109S1"
+LVR_LATEST_SEASON = "115S3"
+LVR_SEASONS = list_seasons(LVR_FIRST_SEASON, LVR_LATEST_SEASON)
 # 最後一季的交易還沒申報齊，所以交易日期只取到季檔的前一季
-LVR_FIRST_DATE = "2020-01-01"
-LVR_LAST_DATE = "2026-06-30"
+LVR_FIRST_DATE = quarter_start(LVR_FIRST_SEASON).isoformat()
+LVR_LAST_DATE = (quarter_start(LVR_LATEST_SEASON) - timedelta(days=1)).isoformat()
 
 SQM_TO_PING = 0.3025
 
@@ -139,7 +170,10 @@ LVR_MIN_GROUP_SIZE = 10
 LVR_SOURCE = {
     "name": "不動產買賣實價登錄批次資料",
     "agency": "內政部地政司",
-    "period": "季檔 109 年第 1 季到 115 年第 3 季，交易日期 109 年第 1 季到 115 年第 2 季",
+    "period": (
+        f"季檔 {season_name(LVR_FIRST_SEASON)}到 {season_name(LVR_LATEST_SEASON)}，"
+        f"交易日期 {season_name(LVR_FIRST_SEASON)}到 {season_name(LVR_SEASONS[-2])}"
+    ),
     "license": "政府資料開放授權條款第 1 版",
     "url": "https://data.gov.tw/dataset/77051",
 }
@@ -149,17 +183,23 @@ MRT_FILE = "臺北捷運車站出入口座標_1150804.csv"
 # 檔案裡有、但最後一筆交易之後才通車的車站，算距離時排除。
 # 廣慈/奉天宮站在 2026-08-30 通車（中央社 https://cna.com.tw/news/aloc/202608300078.aspx）
 MRT_EXCLUDED_STATIONS = ["廣慈/奉天宮"]
+# 排除之後的車站數。換新版檔案時數目不同，代表有新車站，要先查通車日再決定排不排除
+MRT_STATION_COUNT = 118
 MRT_SOURCE = {
     "name": "臺北捷運車站出入口座標",
     "agency": "臺北大眾捷運股份有限公司",
-    "period": "115 年 8 月 4 日版",
+    "period": file_version(MRT_FILE),
     "license": "政府資料開放授權條款第 1 版",
     "url": "https://data.gov.tw/dataset/128428",
 }
+
+# ---- 門牌位置 ----
+# 每月更新，pipeline.update.rebuild 會自動改成下載到的版本
+ADDRESS_FILE = "臺北市門牌位置數值資料_20261202.CSV"
 ADDRESS_SOURCE = {
     "name": "臺北市門牌位置數值資料",
     "agency": "臺北市政府民政局",
-    "period": "115 年 12 月 2 日版",
+    "period": file_version(ADDRESS_FILE),
     "license": "政府資料開放授權條款第 1 版",
     "url": "https://data.gov.tw/dataset/155472",
 }

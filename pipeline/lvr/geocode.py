@@ -18,7 +18,7 @@ LEVELS = {"exact": ("door", door_key), "lane": ("lane", lane_key), "road": ("roa
 
 def read_points() -> pd.DataFrame:
     """讀臺北市門牌位置檔，一層樓一列。"""
-    path = next((config.RAW_DIR / "address").glob("*.CSV"))
+    path = config.RAW_DIR / "address" / config.ADDRESS_FILE
     raw = pd.read_csv(path, dtype=str, encoding="utf-8").fillna("")
     number = raw["號"].str.partition("號")[0] + "號"
     return pd.DataFrame(

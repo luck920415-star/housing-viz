@@ -1,0 +1,94 @@
+name: 檢查新季檔
+
+# 每月檢查一次實價登錄有沒有新季檔。有的話重建資料，放到新分支並開 issue，不會改 main，也不會部署。
+# 手動執行是試跑，用目前最新的季檔重建一次，只把結果寫在執行摘要。
+on:
+  schedule:
+    - cron: '20 2 5 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: 檢查季別
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      season: ${{ steps.decide.outputs.season }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - id: check
+        run: uv run python -m pipeline.update.check
+      - id: decide
+        name: 決定要不要重建
+        env:
+          NEW_SEASON: ${{ steps.check.outputs.season }}
+          LATEST_SEASON: ${{ steps.check.outputs.latest }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "season=$LATEST_SEASON" >> "$GITHUB_OUTPUT"
+          elif [ -n "$NEW_SEASON" ] && git ls-remote --exit-code origin "refs/heads/data/$NEW_SEASON" > /dev/null; then
+            echo "分支 data/$NEW_SEASON 已經存在，等合併後再檢查" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "season=$NEW_SEASON" >> "$GITHUB_OUTPUT"
+          fi
+
+  rebuild:
+    name: 重建資料
+    needs: check
+    if: needs.check.outputs.season != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      issues: write
+    env:
+      SEASON: ${{ needs.check.outputs.season }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run python -m pipeline.update.rebuild --season "$SEASON"
+      - name: 寫執行摘要
+        run: |
+          cat data/interim/update_report.md >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo ""
+            echo "## 有變動的檔案"
+            echo '```'
+            git status --short
+            git diff --stat
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: 推到新分支並開 issue
+        if: github.event_name == 'schedule'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "data/$SEASON"
+          git add pipeline/config.py data/processed
+          git commit -m "更新實價登錄到 $SEASON"
+          git push origin "data/$SEASON"
+          {
+            cat data/interim/update_report.md
+            echo ""
+            echo "改完文件後，[從 data/$SEASON 開 pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...data/$SEASON?expand=1)，測試通過再合併。步驟見 docs/update_guide.md。"
+          } > issue.md
+          gh issue create --title "實價登錄 $SEASON 可以更新" --body-file issue.md --assignee "$GITHUB_REPOSITORY_OWNER"
+      - name: 失敗時開 issue
+        if: failure() && github.event_name == 'schedule'
+        run: |
+          title="實價登錄 $SEASON 自動更新失敗"
+          if [ "$(gh issue list --state open --search "in:title \"$title\"" --json number --jq length)" = "0" ]; then
+            gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" \
+              --body "看[執行紀錄]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)找原因，也可以在自己的電腦照 docs/update_guide.md 更新。"
+          fi
