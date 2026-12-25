@@ -1,4 +1,6 @@
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
+import { loadJson } from '../loadJson'
+import type { Source } from '../Sources'
 
 export type LatestRow = {
   city: string
@@ -49,14 +51,6 @@ export type Meta = {
   sources: Source[]
 }
 
-export type Source = {
-  name: string
-  agency: string
-  period: string
-  license: string
-  url: string
-}
-
 export type DistrictProperties = { city: string; district: string; lon: number; lat: number }
 export type DistrictFeature = Feature<Polygon | MultiPolygon, DistrictProperties>
 export type DistrictCollection = FeatureCollection<Polygon | MultiPolygon, DistrictProperties>
@@ -97,20 +91,14 @@ export function joinDistricts(rows: LatestRow[], boundaries: DistrictCollection)
   })
 }
 
-async function readJson<T>(name: string): Promise<T> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/vacancy/${name}`)
-  if (!response.ok) throw new Error(`讀不到 ${name}（${response.status}）`)
-  return (await response.json()) as T
-}
-
 export async function loadVacancyData(): Promise<VacancyData> {
   const [meta, latest, trend, age, area, boundaries] = await Promise.all([
-    readJson<Meta>('meta.json'),
-    readJson<LatestRow[]>('latest.json'),
-    readJson<TrendRow[]>('trend.json'),
-    readJson<AgeRow[]>('age.json'),
-    readJson<AreaRow[]>('area.json'),
-    readJson<DistrictCollection>('districts.geojson'),
+    loadJson<Meta>('vacancy/meta.json'),
+    loadJson<LatestRow[]>('vacancy/latest.json'),
+    loadJson<TrendRow[]>('vacancy/trend.json'),
+    loadJson<AgeRow[]>('vacancy/age.json'),
+    loadJson<AreaRow[]>('vacancy/area.json'),
+    loadJson<DistrictCollection>('vacancy/districts.geojson'),
   ])
   return { meta, trend, age, area, boundaries, districts: joinDistricts(latest, boundaries) }
 }

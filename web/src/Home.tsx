@@ -22,7 +22,11 @@ export default function Home() {
           <li>
             <h2>房價猜猜看</h2>
             <p>地圖上出現一筆臺北市的真實成交，猜它的每坪單價，再和實際價格、機器學習模型的預測比較。</p>
-            <p className="status">製作中</p>
+            <p className="status">
+              <a className="button" href="#/guess">
+                開始猜房價
+              </a>
+            </p>
           </li>
         </ul>
       </main>

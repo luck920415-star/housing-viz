@@ -1,7 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 import Home from './Home'
 
-const VacancyPage = lazy(() => import('./vacancy/VacancyPage'))
+const PAGES: Record<string, { title: string; Page: ComponentType }> = {
+  '#/vacancy': { title: '空屋之城', Page: lazy(() => import('./vacancy/VacancyPage')) },
+  '#/guess': { title: '房價猜猜看', Page: lazy(() => import('./guess/GuessPage')) },
+}
 
 function useRoute(): string {
   const [route, setRoute] = useState(() => window.location.hash)
@@ -17,17 +20,16 @@ function useRoute(): string {
 }
 
 export default function App() {
-  const route = useRoute()
-  const vacancy = route === '#/vacancy'
+  const current = PAGES[useRoute()]
 
   useEffect(() => {
-    document.title = vacancy ? '空屋之城｜雙北房市互動網站' : '雙北房市互動網站'
-  }, [vacancy])
+    document.title = current ? `${current.title}｜雙北房市互動網站` : '雙北房市互動網站'
+  }, [current])
 
-  if (!vacancy) return <Home />
+  if (!current) return <Home />
   return (
     <Suspense fallback={<p className="page">載入中…</p>}>
-      <VacancyPage />
+      <current.Page />
     </Suspense>
   )
 }

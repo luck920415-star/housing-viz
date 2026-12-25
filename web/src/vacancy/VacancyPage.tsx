@@ -11,6 +11,7 @@ import { Ranking } from './Ranking'
 import { SingleBlock } from './SingleBlock'
 import { TrendChart } from './TrendChart'
 import { AgeChart, AreaChart } from './TypeCharts'
+import '../module.css'
 import './vacancy.css'
 
 // 地圖套件比較大，需要時才下載
@@ -78,7 +79,7 @@ function VacancyContent({ data }: { data: VacancyData }) {
   const nameOf = (id: string) => data.districts.find((d) => d.id === id)!.district
 
   return (
-    <div className="vacancy">
+    <div className="module vacancy">
       <header className="intro">
         <p className="back">
           <a href="#/">雙北房市互動網站</a>

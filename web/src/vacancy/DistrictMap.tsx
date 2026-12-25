@@ -1,13 +1,10 @@
-import 'maplibre-gl/dist/maplibre-gl.css'
-import { LngLatBounds, Map as MapLibreMap, NavigationControl, setWorkerUrl } from 'maplibre-gl'
+import { LngLatBounds, Map as MapLibreMap, NavigationControl } from 'maplibre-gl'
 import type { ExpressionSpecification } from 'maplibre-gl'
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { MAP_BEHAVIOR, supportsWebGL } from '../mapSetup'
 import { DistrictFacts } from './CityView'
 import { MARK, NEUTRAL_AREA, RATE_BREAKS, RATE_COLORS, SURFACE } from './colors'
 import { districtId, type District, type DistrictCollection, type Measure } from './data'
-
-setWorkerUrl(workerUrl)
 
 const MAX_RADIUS = 20
 const SELECTED_LAYERS = [
@@ -24,10 +21,6 @@ type Props = {
 }
 
 type Hover = { id: string; x: number; y: number; mapWidth: number }
-
-function supportsWebGL(): boolean {
-  return document.createElement('canvas').getContext('webgl2') !== null
-}
 
 const rateFill: ExpressionSpecification = [
   'step',
@@ -95,19 +88,8 @@ export default function DistrictMap({ districts, boundaries, measure, selected, 
         zoom: 8.5,
         minZoom: 7.5,
         maxZoom: 13,
-        dragRotate: false,
-        pitchWithRotate: false,
-        touchPitch: false,
         attributionControl: false,
-        // 捲動頁面時不要被地圖攔截
-        cooperativeGestures: true,
-        locale: {
-          'CooperativeGesturesHandler.WindowsHelpText': '按住 Ctrl 再滾動可以縮放地圖',
-          'CooperativeGesturesHandler.MacHelpText': '按住 ⌘ 再滾動可以縮放地圖',
-          'CooperativeGesturesHandler.MobileHelpText': '用兩指移動地圖',
-          'NavigationControl.ZoomIn': '放大',
-          'NavigationControl.ZoomOut': '縮小',
-        },
+        ...MAP_BEHAVIOR,
       })
     mapRef.current = map
     map.touchZoomRotate.disableRotation()

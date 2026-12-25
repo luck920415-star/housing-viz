@@ -4,14 +4,14 @@
 
 網站：https://luck920415-star.github.io/housing-viz/
 
-空屋之城已經完成。房價猜猜看還在製作中，目前完成實價登錄的清理、地理編碼與房價模型。
+兩個模組都可以使用，房價猜猜看的短分析還在寫。
 
 ## 模組
 
 | 模組 | 內容 | 範圍 | 狀態 |
 |---|---|---|---|
 | 空屋之城 | 用夜晚城市的窗戶呈現低度使用（用電）住宅，比較行政區、屋齡與面積，附一篇短分析 | 臺北市、新北市 | 完成 |
-| 房價猜猜看 | 猜真實成交的每坪單價，和機器學習模型比較 | 臺北市 | 製作中 |
+| 房價猜猜看 | 從方格位置與房屋條件猜真實成交的每坪單價，和機器學習模型比誰接近，揭曉後可以看模型怎麼猜 | 臺北市 | 遊戲完成，短分析撰寫中 |
 
 低度使用住宅是用電量偏低的住宅，不等於空屋。
 
@@ -48,11 +48,12 @@ uv run python -m pipeline.lvr.build
 uv run python -m pipeline.lvr.export
 ```
 
-比對門牌座標並訓練房價模型，門牌位置資料放在 `data/raw/address/`，捷運出入口放在 `data/raw/mrt/`：
+比對門牌座標、訓練房價模型並產生題庫，門牌位置資料放在 `data/raw/address/`，捷運出入口放在 `data/raw/mrt/`：
 
 ```
 uv run python -m pipeline.lvr.geocode
 uv run python -m pipeline.model.train
+uv run python -m pipeline.guess.export
 ```
 
 網站：
@@ -68,7 +69,7 @@ npm run dev
 
 | 路徑 | 內容 |
 |---|---|
-| `pipeline/` | 資料清理、地理編碼、模型與 SQL |
+| `pipeline/` | 資料清理、地理編碼、模型、出題與 SQL |
 | `data/processed/` | 網站使用的資料，網站上的數字都來自這裡 |
 | `data/raw/`、`data/interim/` | 原始檔與中間產物，不進 git |
 | `docs/` | 資料字典、清理紀錄、模型說明 |
